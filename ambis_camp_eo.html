@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Ambis Camp EO — Simulasi Manajemen Camp</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #1e1b2e;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 8px;
+      user-select: none;
+    }
+    .phone-frame {
+      width: 100%;
+      max-width: 400px;
+      height: 92vh;
+      max-height: 820px;
+      background: #fff9f0;
+      border-radius: 36px;
+      border: 8px solid #2d2638;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.55);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
+    .notch {
+      width: 120px;
+      height: 22px;
+      background: #2d2638;
+      border-radius: 0 0 14px 14px;
+      margin: 0 auto;
+    }
+    .hide-scroll::-webkit-scrollbar { display: none; }
+    .hide-scroll { -ms-overflow-style: none; scrollbar-width: none; }
+    .toast {
+      position: absolute;
+      bottom: 70px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #2d2638;
+      color: #fff9f0;
+      padding: 8px 16px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 600;
+      z-index: 50;
+      white-space: nowrap;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.3);
+      animation: fadeUp 0.25s ease-out;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translate(-50%, 10px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+  </style>
+</head>
+<body>
+
+<div class="phone-frame">
+  <!-- Status Bar -->
+  <div class="bg-[#2d2638] text-[#fff9f0] px-5 pt-1 pb-2 flex items-center justify-between text-[11px] font-bold">
+    <span id="statusTime">08:00</span>
+    <div class="notch"></div>
+    <span id="statusDate">7 Des • 5G</span>
+  </div>
+
+  <!-- Main Screen Content -->
+  <div id="screen" class="flex-1 overflow-y-auto hide-scroll p-4 space-y-3"></div>
+
+  <!-- Bottom Navigation Bar -->
+  <div class="bg-[#2d2638] text-[#fff9f0] px-3 py-2.5 flex items-center justify-between gap-2 text-xs font-bold">
+    <button onclick="goBack()" class="flex-1 bg-[#3f374f] hover:bg-[#4f4663] py-2 rounded-xl transition">← Kembali</button>
+    <button onclick="navigate('home')" class="flex-1 bg-[#3f374f] hover:bg-[#4f4663] py-2 rounded-xl transition">⌂ Home</button>
+    <button onclick="togglePause()" id="pauseBtn" class="flex-1 bg-[#e11d48] hover:bg-[#be123c] py-2 rounded-xl transition">⏸ Jeda</button>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastArea"></div>
+</div>
+
+<script>
+const DEFAULT_STATE = {
+  day: 7, monthIdx: 11, year: 2026, hour: 8,
+  money: 80000000,
+  reputation: 1.0,
+  ideas: 20,
+  eventsDone: 0,
+  officeLevel: 1, // 1: Ruko Kecil, 2: Studio Event, 3: Markas Ambis HQ
+  dailyClaimedDay: -1,
+  dailyStreak: 0,
+  paused: false,
+  speed: 1,
+  staff: [
+    { id: 1, name: "Raka", role: "LO & Peserta", salary: 3000000, speed: 5 },
+    { id: 2, name: "Dina", role: "Logistik & Hotel", salary: 3200000, speed: 6 }
+  ],
+  leads: [
+    { id: 1, name: "Rombongan SMAN 12", pax: 40, type: "Sensitif Harga", budget: 35000000, daysLeft: 10 },
+    { id: 2, name: "Komunitas Pejuang SNBT", pax: 55, type: "Realistis", budget: 48000000, daysLeft: 14 }
+  ],
+  activeEvents: [
+    { id: 101, name: "Holiday Camp Batch 1", venue: "Hotel Pusat Kota", task: "Alokasi Kamar & Juknis", progress: 45, daysLeft: 6, budget: 40000000, auto: true }
+  ],
+  history: [],
+  divisions: {
+    modul: { name: "Divisi Modul & Cetak", owned: false, capital: 30000000, ops: 4500000, desc: "Hemat biaya cetak modul 40%" },
+    tentor: { name: "Tim Tentor In-House", owned: false, capital: 50000000, ops: 8000000, desc: "Kualitas belajar naik & hemat fee" },
+    dokum: { name: "Tim Dokumentasi & Sosmed", owned: false, capital: 20000000, ops: 3000000, desc: "Reputasi naik lebih cepat" }
+  },
+  cashflow: [
+    { text: "Modal Awal Ambis Camp EO", amount: 80000000, date: "7 Des 2026" }
+  ]
+};
+
+const MONTHS = ["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"];
+const OFFICES = [
+  { level: 1, name: "Ruko Kecil", maxStaff: 3, maxSlots: 3, rent: 4000000, cost: 0, reqRep: 0, reqDone: 0 },
+  { level: 2, name: "Studio Event", maxStaff: 6, maxSlots: 5, rent: 8000000, cost: 120000000, reqRep: 2.0, reqDone: 5 },
+  { level: 3, name: "Markas Ambis HQ", maxStaff: 12, maxSlots: 8, rent: 15000000, cost: 250000000, reqRep: 3.5, reqDone: 15 }
+];
+
+const CANDIDATES = [
+  { name: "Bima", role: "Koordinator Tentor", salary: 3500000, speed: 7, fee: 2000000 },
+  { name: "Sari", role: "Admin & Registrasi", salary: 2800000, speed: 4, fee: 1500000 },
+  { name: "Fajar", role: "Crew & Logistik", salary: 3000000, speed: 5, fee: 1500000 },
+  { name: "Nadia", role: "Project Officer", salary: 5000000, speed: 10, fee: 4000000 }
+];
+
+let state = loadState();
+let currentView = "home";
+let historyStack = [];
+let usahaTab = "kantor";
+let stafTab = "tim";
+let klienTab = "aktif";
+
+function loadState() {
+  try {
+    const saved = localStorage.getItem("ambis_camp_eo_save");
+    return saved ? JSON.parse(saved) : JSON.parse(JSON.stringify(DEFAULT_STATE));
+  } catch { return JSON.parse(JSON.stringify(DEFAULT_STATE)); }
+}
+
+function saveState() {
+  localStorage.setItem("ambis_camp_eo_save", JSON.stringify(state));
+}
+
+function formatRp(num) {
+  return "Rp" + Math.floor(num).toLocaleString("id-ID");
+}
+
+function currentDateStr() {
+  return `${state.day} ${MONTHS[state.monthIdx]} ${state.year}`;
+}
+
+function showToast(msg) {
+  const area = document.getElementById("toastArea");
+  area.innerHTML = `<div class="toast">${msg}</div>`;
+  setTimeout(() => { area.innerHTML = ""; }, 2300);
+}
+
+function getOffice() {
+  return OFFICES[state.officeLevel - 1];
+}
+
+function navigate(view) {
+  if (currentView !== view) historyStack.push(currentView);
+  currentView = view;
+  render();
+}
+
+function goBack() {
+  currentView = historyStack.length ? historyStack.pop() : "home";
+  render();
+}
+
+function togglePause() {
+  state.paused = !state.paused;
+  updateHeader();
+  showToast(state.paused ? "Waktu dijeda" : "Waktu dilanjutkan");
+}
+
+function updateHeader() {
+  document.getElementById("statusTime").textContent = String(state.hour).padStart(2, "0") + ":00";
+  document.getElementById("statusDate").textContent = `${state.day} ${MONTHS[state.monthIdx]} • 5G`;
+  const btn = document.getElementById("pauseBtn");
+  btn.textContent = state.paused ? "▶ Lanjut" : "⏸ Jeda";
+  btn.className = state.paused
+    ? "flex-1 bg-emerald-600 hover:bg-emerald-700 py-2 rounded-xl transition"
+    : "flex-1 bg-[#e11d48] hover:bg-[#be123c] py-2 rounded-xl transition";
+}
+
+function addCashflow(text, amount) {
+  state.money += amount;
+  state.cashflow.unshift({ text, amount, date: currentDateStr() });
+  if (state.cashflow.length > 30) state.cashflow.pop();
+}
+
+// Game Loop (1 jam in-game tiap 1.5 detik)
+setInterval(() => {
+  if (state.paused) return;
+  state.hour += state.speed;
+  if (state.hour >= 24) {
+    state.hour = 0;
+    state.day++;
+    state.ideas += 3;
+
+    // Progress event otomatis
+    let totalSpeed = state.staff.reduce((a, b) => a + b.speed, 0);
+    state.activeEvents.forEach(ev => {
+      ev.daysLeft--;
+      if (ev.auto && ev.progress < 100) {
+        ev.progress = Math.min(100, ev.progress + Math.max(4, Math.floor(totalSpeed / Math.max(1, state.activeEvents.length))));
+      }
+      if (ev.progress >= 100) finishEvent(ev.id);
+    });
+
+    // Deadline check
+    state.activeEvents = state.activeEvents.filter(ev => {
+      if (ev.daysLeft <= 0 && ev.progress < 100) {
+        state.reputation = Math.max(0.5, Number((state.reputation - 0.3).toFixed(2)));
+        showToast(`Event gagal tepat waktu: ${ev.name}`);
+        return false;
+      }
+      return true;
+    });
+
+    // Gajian & Sewa tiap tanggal 25
+    if (state.day === 25) {
+      const totalSalary = state.staff.reduce((a, b) => a + b.salary, 0);
+      const rent = getOffice().rent;
+      const divOps = Object.values(state.divisions).filter(d => d.owned).reduce((a, b) => a + b.ops, 0);
+      const totalBill = totalSalary + rent + divOps;
+      addCashflow("Gajian, Sewa & Ops Divisi", -totalBill);
+      showToast(`Tagihan bulanan terpotong: ${formatRp(totalBill)}`);
+    }
+
+    if (state.day > 30) {
+      state.day = 1;
+      state.monthIdx++;
+      if (state.monthIdx > 11) { state.monthIdx = 0; state.year++; }
+    }
+    saveState();
+  }
+  updateHeader();
+  if (["home", "klien", "dompet"].includes(currentView)) render();
+}, 1500);
+
+function claimDaily() {
+  if (state.dailyClaimedDay === state.day) return showToast("Sudah absen hari ini!");
+  state.dailyClaimedDay = state.day;
+  state.dailyStreak++;
+  addCashflow("Bonus Absen Harian", 500000);
+  state.ideas += 5;
+  showToast("Absen sukses! +Rp500.000 & +5 Ide");
+  saveState();
+  render();
+}
+
+function finishEvent(id) {
+  const idx = state.activeEvents.findIndex(e => e.id === id);
+  if (idx === -1) return;
+  const ev = state.activeEvents.splice(idx, 1)[0];
+  let discount = state.divisions.modul.owned ? 0.15 : 0;
+  let profit = Math.floor(ev.budget * (0.55 + discount));
+  addCashflow(`Lunas Event: ${ev.name}`, profit);
+  state.reputation = Math.min(5.0, Number((state.reputation + (state.divisions.dokum.owned ? 0.3 : 0.2)).toFixed(2)));
+  state.eventsDone++;
+  state.history.unshift({ name: ev.name, profit, date: currentDateStr() });
+  showToast(`Selesai! ${ev.name} (+${formatRp(profit)})`);
+  saveState();
+  render();
+}
+
+function workManual(id) {
+  const ev = state.activeEvents.find(e => e.id === id);
+  if (!ev) return;
+  ev.progress = Math.min(100, ev.progress + 5);
+  if (ev.progress >= 100) finishEvent(ev.id);
+  else { saveState(); render(); }
+}
+
+function toggleAuto(id) {
+  const ev = state.activeEvents.find(e => e.id === id);
+  if (!ev) return;
+  ev.auto = !ev.auto;
+  saveState();
+  render();
+}
+
+function acceptLead(id) {
+  const office = getOffice();
+  if (state.activeEvents.length >= office.maxSlots) return showToast("Slot event penuh! Upgrade kantor dulu.");
+  const idx = state.leads.findIndex(l => l.id === id);
+  if (idx === -1) return;
+  const lead = state.leads.splice(idx, 1)[0];
+  state.activeEvents.push({
+    id: Date.now(),
+    name: lead.name,
+    venue: "Hotel Partner",
+    task: "Rundown & Alokasi Kamar",
+    progress: 10,
+    daysLeft: lead.daysLeft,
+    budget: lead.budget,
+    auto: true
+  });
+  showToast(`Deal! ${lead.name} masuk Event Aktif`);
+  saveState();
+  render();
+}
+
+function canvassLeads() {
+  if (state.money < 500000) return showToast("Saldo kurang!");
+  addCashflow("Canvassing Sekolah/Komunitas", -500000);
+  const pools = ["SMAN 8 Jakarta", "Alumni Camp 2027", "Rombongan Bimbel Kota", "Kelas 12 Intensif", "Forum Ortu SNBT"];
+  const types = ["Sensitif Harga", "Realistis", "Ambisius"];
+  for (let i = 0; i < 2; i++) {
+    state.leads.push({
+      id: Date.now() + i,
+      name: pools[Math.floor(Math.random() * pools.length)],
+      pax: 25 + Math.floor(Math.random() * 50),
+      type: types[Math.floor(Math.random() * types.length)],
+      budget: (25 + Math.floor(Math.random() * 45)) * 1000000,
+      daysLeft: 7 + Math.floor(Math.random() * 14)
+    });
+  }
+  showToast("2 leads baru masuk!");
+  saveState();
+  render();
+}
+
+function hireStaff(candIdx) {
+  const office = getOffice();
+  if (state.staff.length >= office.maxStaff) return showToast("Kapasitas staf penuh!");
+  const c = CANDIDATES[candIdx];
+  if (state.money < c.fee) return showToast("Saldo tidak cukup untuk fee rekrut!");
+  addCashflow(`Rekrut ${c.name}`, -c.fee);
+  state.staff.push({ id: Date.now(), name: c.name, role: c.role, salary: c.salary, speed: c.speed });
+  showToast(`${c.name} bergabung ke tim!`);
+  saveState();
+  render();
+}
+
+function upgradeOffice() {
+  const next = OFFICES[state.officeLevel];
+  if (!next) return;
+  if (state.reputation < next.reqRep) return showToast(`Butuh reputasi ${next.reqRep}`);
+  if (state.eventsDone < next.reqDone) return showToast(`Butuh ${next.reqDone} event selesai`);
+  if (state.money < next.cost) return showToast("Saldo belum cukup!");
+  addCashflow(`Upgrade Kantor: ${next.name}`, -next.cost);
+  state.officeLevel++;
+  showToast(`Kantor di-upgrade ke ${next.name}!`);
+  saveState();
+  render();
+}
+
+function buyDivision(key) {
+  const div = state.divisions[key];
+  if (div.owned) return;
+  if (state.money < div.capital) return showToast("Modal kurang!");
+  addCashflow(`Buka ${div.name}`, -div.capital);
+  div.owned = true;
+  showToast(`${div.name} resmi dibuka!`);
+  saveState();
+  render();
+}
+
+function runPromo(type) {
+  if (type === "boost") {
+    if (state.money < 5000000 || state.ideas < 10) return showToast("Butuh Rp5jt & 10 Ide");
+    addCashflow("Promosi: Boost Postingan", -5000000);
+    state.ideas -= 10;
+    state.reputation = Math.min(5.0, Number((state.reputation + 0.25).toFixed(2)));
+    showToast("Reputasi naik +0.25!");
+  } else {
+    if (state.money < 15000000 || state.ideas < 25) return showToast("Butuh Rp15jt & 25 Ide");
+    addCashflow("Promosi: Roadshow Sekolah", -15000000);
+    state.ideas -= 25;
+    state.reputation = Math.min(5.0, Number((state.reputation + 0.5).toFixed(2)));
+    canvassLeads();
+  }
+  saveState();
+  render();
+}
+
+function resetGame() {
+  if (confirm("Reset semua progress Ambis Camp EO?")) {
+    localStorage.removeItem("ambis_camp_eo_save");
+    state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+    currentView = "home";
+    render();
+    showToast("Game di-reset!");
+  }
+}
+
+function render() {
+  updateHeader();
+  const screen = document.getElementById("screen");
+  const office = getOffice();
+
+  if (currentView === "home") {
+    screen.innerHTML = `
+      <div class="bg-white rounded-2xl p-4 border-2 border-[#f1e5d1] shadow-sm space-y-2">
+        <div class="flex justify-between items-start">
+          <div>
+            <div class="text-xs font-bold text-[#9c8c74]">AMBIS CAMP EO</div>
+            <div class="text-lg font-extrabold text-[#2d2638]">${office.name}</div>
+          </div>
+          <span class="bg-amber-100 text-amber-800 px-2.5 py-1 rounded-full text-xs font-extrabold">★ ${state.reputation.toFixed(1)}</span>
+        </div>
+        <div class="text-[11px] font-semibold text-[#9c8c74] pt-1">SALDO KAS</div>
+        <div class="text-2xl font-extrabold text-emerald-700">${formatRp(state.money)}</div>
+        <div class="flex flex-wrap gap-1.5 pt-1 text-[10px] font-bold">
+          <span class="bg-[#f5ede0] text-[#5c5040] px-2 py-1 rounded-lg">Gajian tgl 25</span>
+          <span class="bg-[#f5ede0] text-[#5c5040] px-2 py-1 rounded-lg">Slot ${state.activeEvents.length}/${office.maxSlots}</span>
+          <span class="bg-indigo-100 text-indigo-800 px-2 py-1 rounded-lg">Ide: ${state.ideas}</span>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-3 border-2 border-[#f1e5d1] flex items-center justify-between">
+        <div>
+          <div class="text-xs font-extrabold text-[#2d2638]">Absen Harian (Hari ${state.dailyStreak})</div>
+          <div class="text-[11px] text-[#7c6d58]">Bonus +Rp500rb & +5 Ide</div>
+        </div>
+        <button onclick="claimDaily()" class="px-3 py-1.5 rounded-xl text-xs font-bold ${state.dailyClaimedDay === state.day ? 'bg-gray-200 text-gray-500' : 'bg-emerald-600 text-white hover:bg-emerald-700'}">
+          ${state.dailyClaimedDay === state.day ? 'Selesai' : 'Klaim'}
+        </button>
+      </div>
+
+      <div class="grid grid-cols-3 gap-3 pt-2">
+        ${iconBtn('leads', '💬', 'Chat Leads', 'bg-emerald-500', state.leads.length)}
+        ${iconBtn('klien', '📋', 'Event', 'bg-rose-500', state.activeEvents.length)}
+        ${iconBtn('staf', '👥', 'Tim', 'bg-amber-500')}
+        ${iconBtn('dompet', '💳', 'Dompet', 'bg-teal-600')}
+        ${iconBtn('usaha', '🏢', 'Usaha', 'bg-purple-600')}
+        ${iconBtn('sistem', '⚙️', 'Sistem', 'bg-slate-600')}
+      </div>
+    `;
+  } else if (currentView === "leads") {
+    screen.innerHTML = `
+      <div class="flex justify-between items-center">
+        <h2 class="text-lg font-extrabold text-[#2d2638]">Chat Leads</h2>
+        <span class="text-xs font-bold bg-rose-100 text-rose-700 px-2 py-1 rounded-lg">Slot ${state.activeEvents.length}/${office.maxSlots}</span>
+      </div>
+      <div class="space-y-2.5">
+        ${state.leads.length ? state.leads.map(l => `
+          <div class="bg-white rounded-2xl p-3.5 border-2 border-[#f1e5d1] space-y-2">
+            <div class="flex justify-between items-start">
+              <div>
+                <div class="font-extrabold text-sm text-[#2d2638]">${l.name}</div>
+                <div class="text-[11px] text-[#7c6d58]">${l.pax} peserta • ${l.type} • ${l.daysLeft} hari lagi</div>
+              </div>
+              <span class="text-xs font-extrabold text-emerald-700">${formatRp(l.budget)}</span>
+            </div>
+            <button onclick="acceptLead(${l.id})" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-1.5 rounded-xl text-xs font-bold">Terima Event</button>
+          </div>
+        `).join('') : '<div class="text-center text-xs text-[#7c6d58] py-6">Belum ada leads masuk. Klik Canvassing!</div>'}
+      </div>
+      <button onclick="canvassLeads()" class="w-full bg-[#e11d48] hover:bg-[#be123c] text-white py-2.5 rounded-xl text-xs font-extrabold mt-2">
+        Canvassing (+2 Leads) • Rp500rb
+      </button>
+    `;
+  } else if (currentView === "klien") {
+    screen.innerHTML = `
+      <div class="flex justify-between items-center">
+        <h2 class="text-lg font-extrabold text-[#2d2638]">Event</h2>
+        <div class="flex gap-1 bg-[#f1e5d1] p-1 rounded-xl text-[11px] font-bold">
+          <button onclick="klienTab='aktif';render()" class="px-2.5 py-1 rounded-lg ${klienTab==='aktif'?'bg-white text-[#2d2638]':'text-[#7c6d58]'}">Aktif</button>
+          <button onclick="klienTab='riwayat';render()" class="px-2.5 py-1 rounded-lg ${klienTab==='riwayat'?'bg-white text-[#2d2638]':'text-[#7c6d58]'}">Riwayat</button>
+        </div>
+      </div>
+      ${klienTab === 'aktif' ? (state.activeEvents.length ? state.activeEvents.map(ev => `
+        <div class="bg-white rounded-2xl p-3.5 border-2 border-[#f1e5d1] space-y-2">
+          <div class="flex justify-between items-center">
+            <div>
+              <div class="font-extrabold text-sm text-[#2d2638]">${ev.name}</div>
+              <div class="text-[11px] text-[#7c6d58]">${ev.task} • ${ev.daysLeft} hari lagi</div>
+            </div>
+            <span class="text-sm font-extrabold text-emerald-700">${ev.progress}%</span>
+          </div>
+          <div class="w-full bg-[#f1e5d1] rounded-full h-2.5 overflow-hidden">
+            <div class="bg-emerald-600 h-2.5 rounded-full transition-all" style="width:${ev.progress}%"></div>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="workManual(${ev.id})" class="flex-1 bg-amber-500 hover:bg-amber-600 text-white py-1.5 rounded-xl text-xs font-bold">+5% Manual</button>
+            <button onclick="toggleAuto(${ev.id})" class="px-3 py-1.5 rounded-xl text-xs font-bold ${ev.auto?'bg-emerald-100 text-emerald-800':'bg-gray-200 text-gray-600'}">Auto: ${ev.auto?'ON':'OFF'}</button>
+          </div>
+        </div>
+      `).join('') : '<div class="text-center text-xs text-[#7c6d58] py-8">Tidak ada event aktif.</div>')
+      : (state.history.length ? state.history.map(h => `
+        <div class="bg-white rounded-xl p-3 border border-[#f1e5d1] flex justify-between items-center text-xs">
+          <div><div class="font-bold text-[#2d2638]">${h.name}</div><div class="text-[#7c6d58]">${h.date}</div></div>
+          <div class="font-extrabold text-emerald-700">+${formatRp(h.profit)}</div>
+        </div>
+      `).join('') : '<div class="text-center text-xs text-[#7c6d58] py-8">Belum ada riwayat event.</div>')}
+    `;
+  } else if (currentView === "staf") {
+    const totalSalary = state.staff.reduce((a, b) => a + b.salary, 0);
+    screen.innerHTML = `
+      <div class="flex justify-between items-center">
+        <div>
+          <h2 class="text-lg font-extrabold text-[#2d2638]">Tim (${state.staff.length}/${office.maxStaff})</h2>
+          <div class="text-[11px] text-[#7c6d58]">Gaji bulanan: ${formatRp(totalSalary)}</div>
+        </div>
+        <div class="flex gap-1 bg-[#f1e5d1] p-1 rounded-xl text-[11px] font-bold">
+          <button onclick="stafTab='tim';render()" class="px-2.5 py-1 rounded-lg ${stafTab==='tim'?'bg-white text-[#2d2638]':'text-[#7c6d58]'}">Tim</button>
+          <button onclick="stafTab='rekrut';render()" class="px-2.5 py-1 rounded-lg ${stafTab==='rekrut'?'bg-white text-[#2d2638]':'text-[#7c6d58]'}">Rekrut</button>
+        </div>
+      </div>
+      ${stafTab === 'tim' ? state.staff.map(s => `
+        <div class="bg-white rounded-2xl p-3 border-2 border-[#f1e5d1] flex justify-between items-center">
+          <div>
+            <div class="font-extrabold text-sm text-[#2d2638]">${s.name}</div>
+            <div class="text-[11px] text-[#7c6d58]">${s.role} • Speed +${s.speed}</div>
+          </div>
+          <div class="text-xs font-bold text-[#5c5040]">${formatRp(s.salary)}/bln</div>
+        </div>
+      `).join('') : CANDIDATES.map((c, i) => `
+        <div class="bg-white rounded-2xl p-3 border-2 border-[#f1e5d1] flex justify-between items-center">
+          <div>
+            <div class="font-extrabold text-sm text-[#2d2638]">${c.name}</div>
+            <div class="text-[11px] text-[#7c6d58]">${c.role} • Speed +${c.speed} • Gaji ${formatRp(c.salary)}</div>
+          </div>
+          <button onclick="hireStaff(${i})" class="bg-emerald-600 text-white px-3 py-1.5 rounded-xl text-xs font-bold">Rekrut<br><span class="text-[10px]">${formatRp(c.fee)}</span></button>
+        </div>
+      `).join('')}
+    `;
+  } else if (currentView === "usaha") {
+    const nextOff = OFFICES[state.officeLevel];
+    screen.innerHTML = `
+      <h2 class="text-lg font-extrabold text-[#2d2638]">Usaha</h2>
+      <div class="flex gap-1 bg-[#f1e5d1] p-1 rounded-xl text-xs font-bold">
+        <button onclick="usahaTab='kantor';render()" class="flex-1 py-1.5 rounded-lg ${usahaTab==='kantor'?'bg-white text-[#2d2638]':'text-[#7c6d58]'}">Kantor</button>
+        <button onclick="usahaTab='divisi';render()" class="flex-1 py-1.5 rounded-lg ${usahaTab==='divisi'?'bg-white text-[#2d2638]':'text-[#7c6d58]'}">Divisi</button>
+        <button onclick="usahaTab='promosi';render()" class="flex-1 py-1.5 rounded-lg ${usahaTab==='promosi'?'bg-white text-[#2d2638]':'text-[#7c6d58]'}">Promosi</button>
+      </div>
+      ${usahaTab === 'kantor' ? `
+        <div class="bg-white rounded-2xl p-4 border-2 border-[#f1e5d1] space-y-1">
+          <div class="text-[10px] font-bold text-[#9c8c74]">KANTOR SEKARANG</div>
+          <div class="text-base font-extrabold text-[#2d2638]">${office.name}</div>
+          <div class="text-xs text-[#7c6d58]">Max Staf: ${office.maxStaff} • Max Event: ${office.maxSlots} • Sewa: ${formatRp(office.rent)}/bln</div>
+        </div>
+        ${nextOff ? `
+        <div class="bg-white rounded-2xl p-4 border-2 border-[#e11d48]/40 space-y-2">
+          <div class="text-[10px] font-bold text-[#e11d48]">UPGRADE BERIKUTNYA</div>
+          <div class="text-base font-extrabold text-[#2d2638]">${nextOff.name}</div>
+          <div class="text-[11px] text-[#7c6d58]">Syarat: ★${nextOff.reqRep} (kini ${state.reputation}) • ${nextOff.reqDone} event (kini ${state.eventsDone})</div>
+          <button onclick="upgradeOffice()" class="w-full bg-[#e11d48] text-white py-2 rounded-xl text-xs font-extrabold">Upgrade • ${formatRp(nextOff.cost)}</button>
+        </div>` : '<div class="text-center text-xs font-bold text-emerald-700 py-4">Kantor sudah level maksimal!</div>'}
+      ` : usahaTab === 'divisi' ? Object.entries(state.divisions).map(([k, d]) => `
+        <div class="bg-white rounded-2xl p-3.5 border-2 border-[#f1e5d1] flex justify-between items-center gap-2">
+          <div>
+            <div class="font-extrabold text-sm text-[#2d2638]">${d.name}</div>
+            <div class="text-[11px] text-[#7c6d58]">${d.desc} • Ops ${formatRp(d.ops)}/bln</div>
+          </div>
+          ${d.owned ? '<span class="text-xs font-bold text-emerald-700 bg-emerald-100 px-2.5 py-1 rounded-lg">Aktif</span>'
+          : `<button onclick="buyDivision('${k}')" class="bg-purple-600 text-white px-3 py-1.5 rounded-xl text-[11px] font-bold">Buka<br>${formatRp(d.capital)}</button>`}
+        </div>
+      `).join('') : `
+        <div class="bg-white rounded-2xl p-3.5 border-2 border-[#f1e5d1] flex justify-between items-center">
+          <div><div class="font-extrabold text-sm">Boost Postingan</div><div class="text-[11px] text-[#7c6d58]">Reputasi +0.25 • 10 Ide</div></div>
+          <button onclick="runPromo('boost')" class="bg-amber-500 text-white px-3 py-1.5 rounded-xl text-xs font-bold">Rp5jt</button>
+        </div>
+        <div class="bg-white rounded-2xl p-3.5 border-2 border-[#f1e5d1] flex justify-between items-center">
+          <div><div class="font-extrabold text-sm">Roadshow Sekolah</div><div class="text-[11px] text-[#7c6d58]">Rep +0.5 & +2 Leads • 25 Ide</div></div>
+          <button onclick="runPromo('expo')" class="bg-rose-500 text-white px-3 py-1.5 rounded-xl text-xs font-bold">Rp15jt</button>
+        </div>
+      `}
+    `;
+  } else if (currentView === "dompet") {
+    screen.innerHTML = `
+      <h2 class="text-lg font-extrabold text-[#2d2638]">Dompet</h2>
+      <div class="bg-emerald-700 text-white rounded-2xl p-4">
+        <div class="text-[11px] opacity-80">Saldo Kas Saat Ini</div>
+        <div class="text-2xl font-extrabold">${formatRp(state.money)}</div>
+      </div>
+      <div class="space-y-2">
+        ${state.cashflow.map(c => `
+          <div class="bg-white rounded-xl p-3 border border-[#f1e5d1] flex justify-between items-center text-xs">
+            <div><div class="font-bold text-[#2d2638]">${c.text}</div><div class="text-[#7c6d58] text-[10px]">${c.date}</div></div>
+            <div class="font-extrabold ${c.amount>=0?'text-emerald-700':'text-rose-600'}">${c.amount>=0?'+':''}${formatRp(c.amount)}</div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  } else if (currentView === "sistem") {
+    screen.innerHTML = `
+      <h2 class="text-lg font-extrabold text-[#2d2638]">Sistem</h2>
+      <div class="bg-white rounded-2xl p-4 border-2 border-[#f1e5d1] space-y-3">
+        <div class="flex justify-between items-center text-sm font-bold">
+          <span>Kecepatan Waktu</span>
+          <div class="flex gap-1">
+            <button onclick="state.speed=1;render()" class="px-3 py-1 rounded-lg ${state.speed===1?'bg-[#2d2638] text-white':'bg-gray-200'}">1x</button>
+            <button onclick="state.speed=2;render()" class="px-3 py-1 rounded-lg ${state.speed===2?'bg-[#2d2638] text-white':'bg-gray-200'}">2x</button>
+          </div>
+        </div>
+        <button onclick="saveState();showToast('Game disimpan!')" class="w-full bg-emerald-600 text-white py-2 rounded-xl text-xs font-bold">Simpan Manual</button>
+        <button onclick="resetGame()" class="w-full bg-rose-600 text-white py-2 rounded-xl text-xs font-bold">Reset Game</button>
+      </div>
+    `;
+  }
+}
+
+function iconBtn(view, emoji, label, bg, badge) {
+  return `
+    <button onclick="navigate('${view}')" class="flex flex-col items-center gap-1.5 group relative">
+      <div class="w-14 h-14 ${bg} rounded-2xl flex items-center justify-center text-2xl shadow-md group-active:scale-95 transition relative">
+        ${emoji}
+        ${badge ? `<span class="absolute -top-1 -right-1 bg-rose-600 text-white text-[10px] font-extrabold w-5 h-5 rounded-full flex items-center justify-center border-2 border-[#fff9f0]">${badge}</span>` : ''}
+      </div>
+      <span class="text-[11px] font-bold text-[#2d2638]">${label}</span>
+    </button>
+  `;
+}
+
+render();
+</script>
+</body>
+</html>
