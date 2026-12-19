@@ -9,7 +9,7 @@
     @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap');
     body {
       font-family: 'Plus Jakarta Sans', sans-serif;
-      background: #14111d;
+      background: #0f172a;
       display: flex;
       justify-content: center;
       align-items: center;
@@ -22,7 +22,7 @@
       max-width: 420px;
       height: 100vh;
       max-height: 860px;
-      background: #2b2438;
+      background: #1e293b;
       position: relative;
       overflow: hidden;
       display: flex;
@@ -33,26 +33,26 @@
     /* === TITLE SCREEN === */
     .title-screen {
       position: absolute; inset: 0; z-index: 80;
-      background: linear-gradient(180deg, #7dd3fc 0%, #bae6fd 35%, #fef3c7 35%, #fde68a 100%);
+      background: linear-gradient(180deg, rgba(29,78,216,0.85) 0%, rgba(30,58,138,0.75) 100%), url('Basecamp.jpg') center/cover no-repeat;
       display: flex; flex-direction: column; justify-content: space-between; align-items: center;
       padding: 40px 18px 24px;
       text-align: center;
     }
     .title-ribbon {
-      background: #be185d; color: #fff9f0;
+      background: #1d4ed8; color: #f8fafc;
       padding: 4px 16px; border-radius: 99px;
       font-size: 11px; font-weight: 800;
-      border: 2px solid #2d2638;
-      box-shadow: 0 3px 0 #2d2638;
+      border: 2px solid #0f172a;
+      box-shadow: 0 3px 0 #0f172a;
       display: inline-block; margin-top: -6px;
     }
     .title-card {
-      width: 100%; background: #fff9f0;
-      border: 4px solid #2d2638;
+      width: 100%; background: #f8fafc;
+      border: 4px solid #0f172a;
       outline: 3px solid #eab308;
       border-radius: 22px;
       padding: 14px;
-      box-shadow: 0 12px 30px rgba(0,0,0,0.35);
+      box-shadow: 0 12px 30px rgba(0,0,0,0.45);
     }
 
     /* === ISOMETRIC BASECAMP WORLD === */
@@ -60,68 +60,14 @@
       flex: 1;
       position: relative;
       overflow: hidden;
-      background: linear-gradient(180deg, #3a3448 0%, #3a3448 18%, #e9dac1 18%, #e9dac1 100%);
+      background: url('Basecamp.jpg') center/cover no-repeat;
       transition: filter 0.8s ease;
     }
     .world.night {
-      filter: brightness(0.68) hue-rotate(235deg) saturate(0.85);
-    }
-    .iso-floor {
-      position: absolute; inset: 0;
-      background: radial-gradient(circle at 50% 45%, #fff5e4 0%, #f1dec0 55%, #d9c09c 100%);
-      background-image:
-        linear-gradient(30deg, rgba(140,100,60,0.08) 12%, transparent 12.5%, transparent 87%, rgba(140,100,60,0.08) 87.5%, rgba(140,100,60,0.08)),
-        linear-gradient(150deg, rgba(140,100,60,0.08) 12%, transparent 12.5%, transparent 87%, rgba(140,100,60,0.08) 87.5%, rgba(140,100,60,0.08));
-      background-size: 40px 24px;
-    }
-    .wall-top {
-      position: absolute; top: 0; left: 0; right: 0; height: 22%;
-      background: linear-gradient(180deg, #4b3d59 0%, #6d597a 60%, #e5b887 60%, #d4a373 100%);
-      border-bottom: 5px solid #2d2638;
-    }
-    .glass-door {
-      position: absolute; top: 10%; left: 12px;
-      width: 110px; height: 110px;
-      background: rgba(186,230,253,0.45);
-      border: 4px solid #2d2638;
-      display: grid; grid-template-columns: 1fr 1fr; gap: 3px;
-      padding: 3px;
-    }
-    .glass-door div { background: rgba(255,255,255,0.28); border: 1px solid #475569; }
-    .corkboard {
-      position: absolute; top: 11%; right: 20px;
-      width: 115px; height: 68px;
-      background: #c89f74; border: 4px solid #5c3d2e;
-      box-shadow: 0 4px 0 rgba(0,0,0,0.18);
-      padding: 6px; display: flex; flex-wrap: wrap; gap: 4px; align-content: flex-start;
-    }
-    .note { width: 22px; height: 20px; background: #fef9c3; border: 1px solid #ca8a04; border-radius: 2px; }
-    .note.pink { background: #fce7f3; border-color: #db2777; }
-    .sofa {
-      position: absolute; top: 40%; right: 42px;
-      width: 96px; height: 42px;
-      background: #d98295; border: 3px solid #2d2638;
-      border-radius: 10px 10px 4px 4px;
-      box-shadow: 0 8px 0 rgba(45,38,56,0.22);
-    }
-    .desk {
-      position: absolute; bottom: 28%; left: 38%;
-      width: 78px; height: 38px;
-      background: #a47148; border: 3px solid #2d2638;
-      border-radius: 6px; box-shadow: 0 8px 0 rgba(45,38,56,0.25);
-      display: flex; align-items: center; justify-content: center;
-      font-size: 16px;
-    }
-    .dispenser {
-      position: absolute; top: 42%; right: 10px;
-      font-size: 32px; filter: drop-shadow(0 4px 0 rgba(0,0,0,0.2));
-    }
-    .plant {
-      position: absolute; top: 48%; left: 10px;
-      font-size: 34px; filter: drop-shadow(0 4px 0 rgba(0,0,0,0.2));
+      filter: brightness(0.65) saturate(0.85) hue-rotate(15deg);
     }
 
-    /* === PIXEL ART CHARACTER SPRITES === */
+    /* === PIXEL ART PNG CHARACTER SPRITES === */
     .staff-unit {
       position: absolute;
       display: flex;
@@ -129,108 +75,68 @@
       align-items: center;
       transition: left 0.9s cubic-bezier(0.25, 1, 0.5, 1), top 0.9s cubic-bezier(0.25, 1, 0.5, 1);
       z-index: 25;
+      transform: translate(-50%, -100%);
     }
-    .pixel-avatar {
-      width: 32px;
-      height: 44px;
+    .sprite-wrap {
       position: relative;
       display: flex;
-      flex-direction: column;
-      align-items: center;
+      justify-content: center;
+      align-items: flex-end;
     }
-    .pixel-shadow {
+    .sprite-img {
+      width: 54px;
+      height: auto;
+      image-rendering: pixelated;
+      filter: drop-shadow(0 4px 2px rgba(15,23,42,0.45));
+      animation: idleBob 1.1s infinite alternate ease-in-out;
+    }
+    .walking .sprite-img {
+      animation: walkBounce 0.35s infinite alternate ease-in-out;
+    }
+    .sprite-shadow {
       position: absolute;
-      bottom: -1px;
-      width: 22px; height: 6px;
-      background: rgba(45, 38, 56, 0.35);
+      bottom: 2px;
+      width: 28px;
+      height: 7px;
+      background: rgba(15, 23, 42, 0.38);
       border-radius: 50%;
       z-index: -1;
     }
-    .pixel-head {
-      width: 18px; height: 18px;
-      border-radius: 50%;
-      border: 2px solid #2d2638;
-      position: relative;
-      animation: headBob 1s infinite alternate ease-in-out;
+    @keyframes idleBob {
+      from { transform: translateY(0); }
+      to { transform: translateY(-2px); }
     }
-    .pixel-body {
-      width: 16px; height: 20px;
-      border-radius: 4px 4px 2px 2px;
-      border: 2px solid #2d2638;
-      margin-top: -1px;
-      position: relative;
-      animation: bodyBob 1s infinite alternate ease-in-out;
-    }
-    .pixel-badge {
-      position: absolute;
-      top: 3px; left: 4px;
-      width: 4px; height: 6px;
-      background: #f59e0b;
-      border-radius: 1px;
-    }
-    .pixel-feet {
-      display: flex; gap: 2px;
-      margin-top: -1px;
-    }
-    .foot {
-      width: 6px; height: 4px;
-      background: #2d2638;
-      border-radius: 2px;
-    }
-    /* Walking animation */
-    .walking .foot:nth-child(1) { animation: legWalk 0.3s infinite alternate; }
-    .walking .foot:nth-child(2) { animation: legWalk 0.3s infinite alternate-reverse; }
-    @keyframes legWalk {
-      0% { transform: translateY(0); }
-      100% { transform: translateY(-3px); }
-    }
-    @keyframes headBob {
-      0% { transform: translateY(0); }
-      100% { transform: translateY(-2px); }
-    }
-    @keyframes bodyBob {
-      0% { transform: translateY(0); }
-      100% { transform: translateY(-1px); }
+    @keyframes walkBounce {
+      from { transform: translateY(0) rotate(-2deg); }
+      to { transform: translateY(-5px) rotate(2deg); }
     }
 
     /* Small speech bubbles */
     .chat-bubble-mini {
       position: absolute;
-      bottom: 48px;
+      bottom: 62px;
       background: #fff;
-      border: 2px solid #2d2638;
+      border: 2px solid #0f172a;
       border-radius: 8px;
       padding: 2px 6px;
-      font-size: 8px;
+      font-size: 9px;
       font-weight: 800;
-      color: #2d2638;
+      color: #0f172a;
       white-space: nowrap;
-      box-shadow: 2px 2px 0 rgba(0,0,0,0.15);
+      box-shadow: 2px 2px 0 rgba(0,0,0,0.2);
       animation: floatBubble 2.5s forwards;
       pointer-events: none;
     }
-    .chat-bubble-mini::after {
-      content: ""; position: absolute; bottom: -5px; left: 50%;
-      transform: translateX(-50%);
-      border-width: 4px 4px 0; border-style: solid;
-      border-color: #fff transparent; display: block; width: 0;
-    }
-    .chat-bubble-mini::before {
-      content: ""; position: absolute; bottom: -7px; left: 50%;
-      transform: translateX(-50%);
-      border-width: 5px 5px 0; border-style: solid;
-      border-color: #2d2638 transparent; display: block; width: 0; z-index: -1;
-    }
     @keyframes floatBubble {
       0% { opacity: 0; transform: translateY(5px); }
-      10% { opacity: 1; transform: translateY(0); }
+      15% { opacity: 1; transform: translateY(0); }
       85% { opacity: 1; transform: translateY(0); }
       100% { opacity: 0; transform: translateY(-8px); }
     }
 
     .staff-bar {
-      width: 24px; height: 5px;
-      background: #2d2638; border-radius: 99px;
+      width: 26px; height: 5px;
+      background: #0f172a; border-radius: 99px;
       padding: 1px; margin-bottom: 2px;
     }
     .staff-bar > div { height: 100%; background: #22c55e; border-radius: 99px; }
@@ -242,9 +148,9 @@
       z-index: 15; pointer-events: none;
     }
     .hud-pill {
-      background: rgba(255,249,240,0.95); border: 2.5px solid #2d2638;
+      background: rgba(248,250,252,0.96); border: 2.5px solid #0f172a;
       border-radius: 12px; padding: 5px 10px;
-      box-shadow: 0 3px 0 #2d2638; pointer-events: auto;
+      box-shadow: 0 3px 0 #0f172a; pointer-events: auto;
     }
     .hide-scroll::-webkit-scrollbar { display: none; }
     .hide-scroll { -ms-overflow-style: none; scrollbar-width: none; }
@@ -252,15 +158,15 @@
     /* === PHONE MODAL OVERLAY === */
     .hp-overlay {
       position: absolute; inset: 0;
-      background: rgba(20,17,29,0.75);
+      background: rgba(15,23,42,0.75);
       backdrop-filter: blur(2px);
       display: flex; justify-content: center; align-items: center;
       padding: 10px; z-index: 40;
     }
     .hp-frame {
       width: 100%; height: 92%;
-      background: #fff9f0;
-      border: 5px solid #2d2638;
+      background: #f8fafc;
+      border: 5px solid #0f172a;
       outline: 3px solid #eab308;
       border-radius: 26px;
       display: flex; flex-direction: column; overflow: hidden;
@@ -269,25 +175,25 @@
     .stepper { display: flex; align-items: center; justify-content: space-between; position: relative; }
     .stepper::before {
       content: ""; position: absolute; left: 8px; right: 8px; top: 7px;
-      height: 4px; background: #e5e7eb; border-radius: 99px; z-index: 0;
+      height: 4px; background: #e2e8f0; border-radius: 99px; z-index: 0;
     }
     .step-fill {
       position: absolute; left: 8px; top: 7px; height: 4px;
-      background: #15803d; border-radius: 99px; z-index: 1; transition: width 0.4s;
+      background: #1d4ed8; border-radius: 99px; z-index: 1; transition: width 0.4s;
     }
     .step-dot {
       width: 14px; height: 14px; border-radius: 99px;
-      background: #e5e7eb; border: 2px solid #fff; z-index: 2;
+      background: #e2e8f0; border: 2px solid #fff; z-index: 2;
     }
-    .step-dot.done { background: #15803d; }
+    .step-dot.done { background: #1d4ed8; }
     .toast {
       position: absolute; bottom: 138px; left: 50%;
       transform: translateX(-50%);
-      background: #2d2638; color: #fff9f0;
+      background: #0f172a; color: #f8fafc;
       padding: 7px 14px; border-radius: 12px;
       font-size: 11px; font-weight: 700;
       z-index: 100; white-space: nowrap;
-      border: 2px solid #eab308;
+      border: 2px solid #3b82f6;
     }
   </style>
 </head>
@@ -297,44 +203,45 @@
   <!-- TITLE SCREEN OVERLAY -->
   <div id="titleScreen" class="title-screen">
     <div class="pt-4">
-      <div style="text-shadow: 0 4px 0 #2d2638;" class="text-4xl font-extrabold text-[#fff9f0] tracking-tight leading-none">
-        Ambis<br><span class="text-[#ec4899]">Camp EO</span>
+      <div style="text-shadow: 0 4px 0 #0f172a;" class="text-4xl font-extrabold text-white tracking-tight leading-none">
+        Ambis<br><span class="text-[#60a5fa]">Camp EO</span>
       </div>
       <div class="title-ribbon">✦ Event Organizer Simulator ✦</div>
     </div>
 
-    <div class="flex items-end gap-6 text-6xl my-4">
-      <span style="filter:drop-shadow(0 6px 0 rgba(0,0,0,0.2))">👩‍💼</span>
-      <span style="filter:drop-shadow(0 6px 0 rgba(0,0,0,0.2))">🧑‍💼</span>
+    <div class="flex items-end justify-center gap-1 my-4">
+      <img src="Caca.png" alt="Caca" class="w-20 h-auto drop-shadow-[0_6px_0_rgba(0,0,0,0.35)]" />
+      <img src="Tante%20Inchie.png" alt="Tante Inchie" class="w-24 h-auto drop-shadow-[0_6px_0_rgba(0,0,0,0.35)]" />
+      <img src="Akbar.png" alt="Akbar" class="w-20 h-auto drop-shadow-[0_6px_0_rgba(0,0,0,0.35)]" />
     </div>
 
     <div class="title-card space-y-2.5">
       <div class="flex items-center gap-2.5 text-left">
-        <div class="w-9 h-9 rounded-full bg-rose-100 border-2 border-[#2d2638] flex items-center justify-center text-lg">😎</div>
-        <div class="text-xs font-extrabold text-[#2d2638]">Klien udah nunggu, Ais!</div>
+        <div class="w-9 h-9 rounded-full bg-blue-100 border-2 border-[#0f172a] flex items-center justify-center text-lg">😎</div>
+        <div class="text-xs font-extrabold text-[#0f172a]">Klien udah nunggu, Ais!</div>
       </div>
-      <button onclick="openSaveSlots()" class="w-full bg-[#be185d] hover:bg-[#9d174d] text-white py-3 rounded-xl font-extrabold text-sm border-2 border-[#2d2638] shadow-[0_3px_0_#2d2638]">
+      <button onclick="openSaveSlots()" class="w-full bg-[#1d4ed8] hover:bg-[#1e40af] text-white py-3 rounded-xl font-extrabold text-sm border-2 border-[#0f172a] shadow-[0_3px_0_#0f172a]">
         Lanjut Main ›
       </button>
-      <button onclick="startGame(1, false)" class="w-full bg-white text-[#2d2638] py-2.5 rounded-xl font-bold text-xs border-2 border-[#e5d5bc]">
+      <button onclick="startGame(1, false)" class="w-full bg-white text-[#0f172a] py-2.5 rounded-xl font-bold text-xs border-2 border-slate-200">
         🕒 Mode Santai
       </button>
       <div class="grid grid-cols-2 gap-2 text-[11px] font-bold">
-        <button onclick="showToast('Leaderboard segera hadir!')" class="bg-[#f5ede0] py-2 rounded-xl border border-[#e5d5bc]">🏆 Leaderboard</button>
-        <button onclick="showToast('Update: Pixel Staff Live + Save Slot!')" class="bg-[#f5ede0] py-2 rounded-xl border border-[#e5d5bc]">✨ Apa yang baru?</button>
+        <button onclick="showToast('Leaderboard segera hadir!')" class="bg-slate-100 py-2 rounded-xl border border-slate-200">🏆 Leaderboard</button>
+        <button onclick="showToast('Update: 5 Staff + Tante Inchie Live!')" class="bg-slate-100 py-2 rounded-xl border border-slate-200">✨ Apa yang baru?</button>
       </div>
     </div>
   </div>
 
   <!-- MODAL PILIH SLOT SAVE -->
   <div id="slotModal" class="hidden hp-overlay" style="z-index: 90;">
-    <div class="bg-[#fff9f0] border-4 border-[#2d2638] outline outline-2 outline-amber-400 rounded-3xl p-4 w-full space-y-3 shadow-2xl">
+    <div class="bg-[#f8fafc] border-4 border-[#0f172a] outline outline-2 outline-amber-400 rounded-3xl p-4 w-full space-y-3 shadow-2xl">
       <div class="flex justify-between items-start">
         <div>
-          <div class="text-base font-extrabold text-[#881337]">Pilih Slot Save</div>
-          <div class="text-[11px] text-[#7c6d58]">Lanjutkan usaha atau mulai baru.</div>
+          <div class="text-base font-extrabold text-[#1e3a8a]">Pilih Slot Save</div>
+          <div class="text-[11px] text-slate-500">Lanjutkan usaha atau mulai baru.</div>
         </div>
-        <button onclick="document.getElementById('slotModal').classList.add('hidden')" class="w-7 h-7 rounded-lg border-2 border-[#d6c7b2] font-bold text-xs">✕</button>
+        <button onclick="document.getElementById('slotModal').classList.add('hidden')" class="w-7 h-7 rounded-lg border-2 border-slate-300 font-bold text-xs">✕</button>
       </div>
       <div id="slotList" class="space-y-2.5"></div>
     </div>
@@ -342,24 +249,13 @@
 
   <!-- ISOMETRIC BASECAMP WORLD -->
   <div class="world" id="world">
-    <div class="iso-floor"></div>
-    <div class="wall-top"></div>
-    <div class="glass-door"><div></div><div></div><div></div><div></div></div>
-    <div class="corkboard">
-      <div class="note"></div><div class="note pink"></div><div class="note"></div>
-      <div class="note pink"></div><div class="note"></div>
-    </div>
-    <div class="plant">🪴</div>
-    <div class="sofa"></div>
-    <div class="dispenser">🚰</div>
-    <div class="desk">💻</div>
     <div id="staffLayer"></div>
 
     <!-- FLOATING HUD -->
     <div class="hud-top">
       <div class="hud-pill">
-        <div class="text-[11px] font-extrabold text-[#2d2638]" id="hudDate">Sel, 8 Des 2026</div>
-        <div class="inline-block mt-0.5 px-2 py-0.5 rounded-md bg-rose-100 text-rose-700 text-[11px] font-extrabold" id="hudClock">07:00</div>
+        <div class="text-[11px] font-extrabold text-[#0f172a]" id="hudDate">Sab, 19 Des 2026</div>
+        <div class="inline-block mt-0.5 px-2 py-0.5 rounded-md bg-blue-100 text-blue-700 text-[11px] font-extrabold" id="hudClock">09:00</div>
       </div>
       <div class="flex flex-col items-end gap-1">
         <div class="hud-pill text-emerald-700 font-extrabold text-sm" id="hudMoney">Rp1.000.000</div>
@@ -373,15 +269,15 @@
   </div>
 
   <!-- BOTTOM ACTIVE EVENT CARD -->
-  <div class="bg-[#fff9f0] border-t-4 border-[#2d2638] p-2.5 space-y-2 z-20">
-    <div id="activeCard" onclick="openHp('detail')" class="bg-white border-2 border-[#e5d5bc] rounded-2xl p-2.5 cursor-pointer active:scale-[0.99] transition"></div>
+  <div class="bg-[#f8fafc] border-t-4 border-[#0f172a] p-2.5 space-y-2 z-20">
+    <div id="activeCard" onclick="openHp('detail')" class="bg-white border-2 border-blue-200 rounded-2xl p-2.5 cursor-pointer active:scale-[0.99] transition"></div>
     <div class="grid grid-cols-3 gap-2">
-      <button onclick="openHp('leads')" class="bg-[#f3ebe0] border-2 border-[#2d2638] rounded-xl py-2 text-xs font-extrabold text-[#2d2638] flex items-center justify-center gap-1 shadow-[0_2px_0_#2d2638]">💬 Leads</button>
-      <button onclick="openHp('klien')" class="bg-[#f3ebe0] border-2 border-[#2d2638] rounded-xl py-2 text-xs font-extrabold text-[#2d2638] flex items-center justify-center gap-1 shadow-[0_2px_0_#2d2638] relative">
+      <button onclick="openHp('leads')" class="bg-slate-100 border-2 border-[#0f172a] rounded-xl py-2 text-xs font-extrabold text-[#0f172a] flex items-center justify-center gap-1 shadow-[0_2px_0_#0f172a]">💬 Leads</button>
+      <button onclick="openHp('klien')" class="bg-slate-100 border-2 border-[#0f172a] rounded-xl py-2 text-xs font-extrabold text-[#0f172a] flex items-center justify-center gap-1 shadow-[0_2px_0_#0f172a] relative">
         📋 Klien
-        <span id="klienDot" class="w-2.5 h-2.5 bg-rose-500 rounded-full border border-white"></span>
+        <span id="klienDot" class="w-2.5 h-2.5 bg-blue-600 rounded-full border border-white"></span>
       </button>
-      <button onclick="openHp('home')" class="bg-[#be185d] border-2 border-[#2d2638] rounded-xl py-2 text-xs font-extrabold text-white flex items-center justify-center gap-1 shadow-[0_2px_0_#2d2638]">📱 HP</button>
+      <button onclick="openHp('home')" class="bg-[#1d4ed8] border-2 border-[#0f172a] rounded-xl py-2 text-xs font-extrabold text-white flex items-center justify-center gap-1 shadow-[0_2px_0_#0f172a]">📱 HP</button>
     </div>
   </div>
 
@@ -395,14 +291,17 @@ const MONTHS = ["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov
 const DAYS = ["Min","Sen","Sel","Rab","Kam","Jum","Sab"];
 
 const DEFAULT_STATE = {
-  dayIdx: 2, day: 8, monthIdx: 11, year: 2026, hour: 7,
+  dayIdx: 6, day: 19, monthIdx: 11, year: 2026, hour: 9,
   money: 1000000,
   energy: 96, ideas: 18, rep: 1.0,
   paused: false,
   staff: [
-    { name: "Raka", role: "Owner", headColor: "#fcd34d", bodyColor: "#1e3a8a", salary: 3000000, x: 26, y: 56, targetX: 26, targetY: 56, status: "idle", talkTimer: 0 },
-    { name: "Dina", role: "Logistik", headColor: "#ec4899", bodyColor: "#047857", salary: 3200000, x: 42, y: 52, targetX: 42, targetY: 52, status: "idle", talkTimer: 0 },
-    { name: "Bima", role: "Tentor", headColor: "#60a5fa", bodyColor: "#b45309", salary: 3500000, x: 64, y: 50, targetX: 64, targetY: 50, status: "idle", talkTimer: 0 }
+    { name: "Tante Inchie", role: "Bos / Owner", sprite: "Tante%20Inchie.png", salary: 0, x: 58, y: 66, targetX: 58, targetY: 66, status: "idle", talkTimer: 0, remarks: ["Fokus persiapan camp!", "Tim udah pada makan?", "Cek laporan DP hari ini"] },
+    { name: "Akbar", role: "Project Officer", sprite: "Akbar.png", salary: 3500000, x: 45, y: 54, targetX: 45, targetY: 54, status: "idle", talkTimer: 0, remarks: ["Review modul, Kak!", "Rundown udah final", "Cek vendor hotel dulu"] },
+    { name: "Rajaa", role: "Logistik & Lapangan", sprite: "Rajaa.png", salary: 3000000, x: 64, y: 50, targetX: 64, targetY: 50, status: "idle", talkTimer: 0, remarks: ["Logistik tenda aman!", "Angkat dus modul gampang", "Abis ngegym nih"] },
+    { name: "Adit", role: "Kreatif & Acara", sprite: "Adit.png", salary: 3000000, x: 30, y: 58, targetX: 30, targetY: 58, status: "idle", talkTimer: 0, remarks: ["SMAN 12 ready!", "Sound system aman", "Santai dulu bentar"] },
+    { name: "Caca", role: "Admin & Finance", sprite: "Caca.png", salary: 3200000, x: 24, y: 63, targetX: 24, targetY: 63, status: "idle", talkTimer: 0, remarks: ["DP klien udah masuk", "Absen peserta siap", "Tisya, cek list kamar!"] },
+    { name: "Tisya", role: "CS & Registrasi", sprite: "Tisya.png", salary: 3000000, x: 74, y: 57, targetX: 74, targetY: 57, status: "idle", talkTimer: 0, remarks: ["Siap Kak Caca!", "Chat leads rame nih", "Konfirmasi WA beres"] }
   ],
   leads: [
     { id: 1, name: "Rombongan SMAN 12", pax: 40, type: "Sensitif Harga", budget: 36000000, daysLeft: 12 },
@@ -411,7 +310,7 @@ const DEFAULT_STATE = {
   clients: [
     {
       id: 101, name: "Holiday Camp Vol. 1", dateStr: "Sab, 19 Des 2026", pax: 90,
-      progress: 78, daysLeft: 11, budget: 60500000, dp: 18200000, pic: "Raka",
+      progress: 78, daysLeft: 11, budget: 60500000, dp: 18200000, pic: "Akbar",
       stats: { detail: 34, estetika: 32, sinergi: 26, trust: 19, miskom: 1 },
       autoHariH: true,
       vendors: [
@@ -445,7 +344,7 @@ let detailTab = "vendor";
 
 function saveState() {
   if (!gameStarted) return;
-  localStorage.setItem(`ambis_camp_slot_${activeSlot}`, JSON.stringify(state));
+  localStorage.setItem(`ambis_camp_v5_slot_${activeSlot}`, JSON.stringify(state));
 }
 
 function formatRp(n) {
@@ -462,39 +361,39 @@ function showToast(m) {
 function openSaveSlots() {
   const modal = document.getElementById("slotModal");
   const list = document.getElementById("slotList");
-  const s1 = JSON.parse(localStorage.getItem("ambis_camp_slot_1") || "null");
-  const s2 = JSON.parse(localStorage.getItem("ambis_camp_slot_2") || "null");
+  const s1 = JSON.parse(localStorage.getItem("ambis_camp_v5_slot_1") || "null");
+  const s2 = JSON.parse(localStorage.getItem("ambis_camp_v5_slot_2") || "null");
 
   list.innerHTML = [1, 2].map(num => {
     const data = num === 1 ? s1 : s2;
     return data ? `
-      <div class="bg-white border-2 border-[#e5d5bc] rounded-2xl p-3 space-y-2">
+      <div class="bg-white border-2 border-slate-200 rounded-2xl p-3 space-y-2">
         <div class="flex justify-between items-center">
-          <span class="font-extrabold text-sm text-[#2d2638]">Slot ${num}</span>
-          <span class="bg-[#f5ede0] text-[#7c6d58] px-2 py-0.5 rounded text-[10px] font-bold">Tersimpan</span>
+          <span class="font-extrabold text-sm text-[#0f172a]">Slot ${num}</span>
+          <span class="bg-blue-100 text-blue-700 px-2 py-0.5 rounded text-[10px] font-bold">Tersimpan</span>
         </div>
-        <div class="flex justify-between text-xs text-[#5c5040]">
+        <div class="flex justify-between text-xs text-slate-600">
           <span>Ambis Camp EO • ${data.day} ${MONTHS[data.monthIdx]} ${data.year}</span>
           <span class="font-extrabold text-emerald-700">${formatRp(data.money)}</span>
         </div>
         <div class="flex gap-2">
-          <button onclick="startGame(${num}, false)" class="flex-1 bg-[#be185d] text-white py-1.5 rounded-xl text-xs font-extrabold">Lanjutkan</button>
-          <button onclick="deleteSlot(${num})" class="px-3 bg-white border-2 border-[#d6c7b2] rounded-xl text-xs font-bold">Hapus</button>
+          <button onclick="startGame(${num}, false)" class="flex-1 bg-[#1d4ed8] text-white py-1.5 rounded-xl text-xs font-extrabold">Lanjutkan</button>
+          <button onclick="deleteSlot(${num})" class="px-3 bg-white border-2 border-slate-300 rounded-xl text-xs font-bold">Hapus</button>
         </div>
       </div>
     ` : `
-      <div class="bg-white border-2 border-[#e5d5bc] rounded-2xl p-3 space-y-2">
+      <div class="bg-white border-2 border-slate-200 rounded-2xl p-3 space-y-2">
         <div class="flex justify-between items-center">
-          <span class="font-extrabold text-sm text-[#2d2638]">Slot ${num}</span>
-          <span class="bg-gray-100 text-gray-500 px-2 py-0.5 rounded text-[10px] font-bold">Kosong</span>
+          <span class="font-extrabold text-sm text-[#0f172a]">Slot ${num}</span>
+          <span class="bg-slate-100 text-slate-500 px-2 py-0.5 rounded text-[10px] font-bold">Kosong</span>
         </div>
-        <div class="text-[11px] text-[#7c6d58]">Slot kosong — siap untuk EO baru (Modal Rp1.000.000).</div>
-        <button onclick="startGame(${num}, true)" class="bg-[#be185d] text-white px-4 py-1.5 rounded-xl text-xs font-extrabold">+ Mulai Baru</button>
+        <div class="text-[11px] text-slate-500">Slot kosong — siap untuk EO baru (Modal Rp1.000.000).</div>
+        <button onclick="startGame(${num}, true)" class="bg-[#1d4ed8] text-white px-4 py-1.5 rounded-xl text-xs font-extrabold">+ Mulai Baru</button>
       </div>
     `;
   }).join("") + `
-    <div class="bg-gray-50 border-2 border-dashed border-gray-300 rounded-2xl p-3 text-[11px] text-gray-500">
-      <div class="flex justify-between font-bold text-[#2d2638]"><span>Slot 3–5</span><span>Terkunci</span></div>
+    <div class="bg-slate-50 border-2 border-dashed border-slate-300 rounded-2xl p-3 text-[11px] text-slate-500">
+      <div class="flex justify-between font-bold text-[#0f172a]"><span>Slot 3–5</span><span>Terkunci</span></div>
       <div class="mt-0.5">Tambahan slot untuk cabang studio lain.</div>
     </div>
   `;
@@ -503,11 +402,11 @@ function openSaveSlots() {
 
 function startGame(slotNum, isNew) {
   activeSlot = slotNum;
-  if (isNew || !localStorage.getItem(`ambis_camp_slot_${slotNum}`)) {
+  if (isNew || !localStorage.getItem(`ambis_camp_v5_slot_${slotNum}`)) {
     state = JSON.parse(JSON.stringify(DEFAULT_STATE));
-    localStorage.setItem(`ambis_camp_slot_${slotNum}`, JSON.stringify(state));
+    localStorage.setItem(`ambis_camp_v5_slot_${slotNum}`, JSON.stringify(state));
   } else {
-    state = JSON.parse(localStorage.getItem(`ambis_camp_slot_${slotNum}`));
+    state = JSON.parse(localStorage.getItem(`ambis_camp_v5_slot_${slotNum}`));
   }
   gameStarted = true;
   document.getElementById("slotModal").classList.add("hidden");
@@ -517,30 +416,23 @@ function startGame(slotNum, isNew) {
 
 function deleteSlot(slotNum) {
   if (!confirm(`Hapus save di Slot ${slotNum}?`)) return;
-  localStorage.removeItem(`ambis_camp_slot_${slotNum}`);
+  localStorage.removeItem(`ambis_camp_v5_slot_${slotNum}`);
   openSaveSlots();
 }
 
 // === STAFF ROAMING & CHAT ENGINE ===
-const STAFF_REMARKS = [
-  "Cek hotel dulu...", "Nego vendor lancar", "Siapkan modul!",
-  "Tryout aman", "Kopi dulu lur", "Jadwal padat!", "OTW lobby", "Ada komplain?"
-];
-
 function updateStaffPositions() {
   if (!gameStarted) return;
   const isNight = state.hour >= 21 || state.hour < 6;
   if (isNight) return;
 
   state.staff.forEach(s => {
-    // Randomly move staff occasionally
-    if (Math.random() < 0.15 && s.status === "idle") {
+    if (Math.random() < 0.14 && s.status === "idle") {
       s.status = "walking";
-      s.targetX = 15 + Math.floor(Math.random() * 65);
-      s.targetY = 32 + Math.floor(Math.random() * 38);
+      s.targetX = 22 + Math.floor(Math.random() * 54);
+      s.targetY = 48 + Math.floor(Math.random() * 20);
     }
 
-    // Step toward target
     if (s.status === "walking") {
       const dx = s.targetX - s.x;
       const dy = s.targetY - s.y;
@@ -555,11 +447,12 @@ function updateStaffPositions() {
       }
     }
 
-    // Random talk bubbles
-    if (Math.random() < 0.04 && s.talkTimer <= 0) {
-      s.talkTimer = 10;
-      const remark = STAFF_REMARKS[Math.floor(Math.random() * STAFF_REMARKS.length)];
-      const charEl = document.getElementById(`staff-${s.name}`);
+    if (Math.random() < 0.06 && s.talkTimer <= 0) {
+      s.talkTimer = 12;
+      const pool = s.remarks || ["Fokus persiapan camp!"];
+      const remark = pool[Math.floor(Math.random() * pool.length)];
+      const safeId = s.name.replace(/\s+/g, "-");
+      const charEl = document.getElementById(`staff-${safeId}`);
       if (charEl) {
         const bubble = document.createElement("div");
         bubble.className = "chat-bubble-mini";
@@ -586,37 +479,33 @@ function renderWorld() {
   if (isNight) {
     layer.innerHTML = "";
   } else {
-    layer.innerHTML = state.staff.map((s, i) => `
-      <div id="staff-${s.name}" class="staff-unit ${s.status === 'walking' ? 'walking' : ''}" style="left:${s.x}%; top:${s.y}%;">
-        <div class="staff-bar"><div style="width:${Math.min(100, 50 + (i*20))}%"></div></div>
-        <div class="pixel-avatar">
-          <div class="pixel-shadow"></div>
-          <div class="pixel-head" style="background:${s.headColor};"></div>
-          <div class="pixel-body" style="background:${s.bodyColor};">
-            <div class="pixel-badge"></div>
-          </div>
-          <div class="pixel-feet">
-            <div class="foot"></div>
-            <div class="foot"></div>
+    layer.innerHTML = state.staff.map((s, i) => {
+      const safeId = s.name.replace(/\s+/g, "-");
+      return `
+        <div id="staff-${safeId}" class="staff-unit ${s.status === 'walking' ? 'walking' : ''}" style="left:${s.x}%; top:${s.y}%; z-index:${Math.floor(s.y)};">
+          <div class="staff-bar"><div style="width:${Math.min(100, 60 + (i*7))}%"></div></div>
+          <div class="sprite-wrap">
+            <div class="sprite-shadow"></div>
+            <img src="${s.sprite}" alt="${s.name}" class="sprite-img" />
           </div>
         </div>
-      </div>
-    `).join("");
+      `;
+    }).join("");
   }
 
   const c = state.clients[0];
   const card = document.getElementById("activeCard");
   if (!c) {
-    card.innerHTML = `<div class="text-xs font-bold text-[#7c6d58] text-center py-2">Belum ada event aktif. Buka <b>Leads</b>!</div>`;
+    card.innerHTML = `<div class="text-xs font-bold text-slate-500 text-center py-2">Belum ada event aktif. Buka <b>Leads</b>!</div>`;
   } else {
     card.innerHTML = `
       <div class="flex justify-between items-center">
-        <div class="font-extrabold text-sm text-[#2d2638]">${c.name} <span class="bg-[#f5ede0] text-[#7c6d58] px-1.5 py-0.5 rounded text-[10px]">1/${state.clients.length}</span></div>
-        <div class="text-[11px] font-bold text-[#5c5040]">${c.dateStr}</div>
+        <div class="font-extrabold text-sm text-[#0f172a]">${c.name} <span class="bg-blue-100 text-blue-700 px-1.5 py-0.5 rounded text-[10px]">1/${state.clients.length}</span></div>
+        <div class="text-[11px] font-bold text-slate-600">${c.dateStr}</div>
       </div>
       <div class="flex justify-between items-center mt-1">
-        <div class="text-emerald-700 font-extrabold text-sm">${c.progress}%</div>
-        <div class="flex gap-2 text-[11px] font-extrabold text-[#2d2638]">
+        <div class="text-[#1d4ed8] font-extrabold text-sm">${c.progress}%</div>
+        <div class="flex gap-2 text-[11px] font-extrabold text-[#0f172a]">
           <span>📋 ${c.stats.detail}</span>
           <span>🎨 ${c.stats.estetika}</span>
           <span>🤝 ${c.stats.sinergi}</span>
@@ -624,20 +513,18 @@ function renderWorld() {
           <span class="text-rose-600">⚡ ${c.stats.miskom}</span>
         </div>
       </div>
-      <div class="text-[11px] font-semibold text-[#7c6d58] mt-0.5">${c.vendors.find(v=>!v.done)?.name || 'Siap Hari-H'} • PIC ${c.pic}</div>
+      <div class="text-[11px] font-semibold text-slate-500 mt-0.5">${c.vendors.find(v=>!v.done)?.name || 'Siap Hari-H'} • PIC ${c.pic}</div>
     `;
   }
 }
 
-// Tick loop (Roam & Animasi tiap 600ms)
 setInterval(() => {
   if (gameStarted && !state.paused) {
     updateStaffPositions();
     renderWorld();
   }
-}, 600);
+}, 650);
 
-// Time loop (1 jam per 1.4 detik)
 setInterval(() => {
   if (!gameStarted || state.paused || hpPage === "nego") return;
   state.hour += 1;
@@ -703,7 +590,7 @@ function acceptLead(id) {
   state.money += dp;
   state.clients.push({
     id: Date.now(), name: l.name, dateStr: `${l.daysLeft} hari lagi`, pax: l.pax,
-    progress: 17, daysLeft: l.daysLeft, budget: l.budget, dp, pic: "Raka",
+    progress: 17, daysLeft: l.daysLeft, budget: l.budget, dp, pic: "Akbar",
     stats: { detail: 20, estetika: 18, sinergi: 15, trust: 12, miskom: 0 },
     autoHariH: true, negoAsked: false,
     vendors: [
@@ -741,18 +628,18 @@ function renderHp() {
     const c = state.clients.find(x => x.id === selectedClientId) || state.clients[0];
     layer.innerHTML = `
       <div class="hp-overlay">
-        <div class="bg-[#fff9f0] border-4 border-[#2d2638] outline outline-2 outline-amber-400 rounded-3xl p-4 w-full space-y-3 shadow-2xl">
+        <div class="bg-[#f8fafc] border-4 border-[#0f172a] outline outline-2 outline-amber-400 rounded-3xl p-4 w-full space-y-3 shadow-2xl">
           <div>
-            <div class="text-base font-extrabold text-[#881337]">Waktunya Nego Vendor</div>
-            <div class="text-xs font-bold text-[#7c6d58]">${c.name} • persiapan ${c.progress}%</div>
+            <div class="text-base font-extrabold text-[#1e3a8a]">Waktunya Nego Vendor</div>
+            <div class="text-xs font-bold text-slate-500">${c.name} • persiapan ${c.progress}%</div>
           </div>
-          <div class="bg-white border-2 border-[#e5d5bc] rounded-2xl p-3 flex items-center gap-3">
-            <div class="text-3xl">👩</div>
-            <div class="text-xs text-[#2d2638]">Halo kak, kami siap tentuin <b>Dokumentasi</b> (video call) yuk. Bisa sekarang?</div>
+          <div class="bg-white border-2 border-blue-200 rounded-2xl p-3 flex items-center gap-3">
+            <img src="Caca.png" alt="Caca" class="w-12 h-auto" />
+            <div class="text-xs text-[#0f172a]">Halo kak, kami siap tentuin <b>Dokumentasi</b> (video call) yuk. Bisa sekarang?</div>
           </div>
           <div class="flex justify-end gap-2">
-            <button onclick="closeHp()" class="px-4 py-2 rounded-xl border-2 border-[#d6c7b2] text-xs font-extrabold text-[#2d2638]">Nanti</button>
-            <button onclick="resolveNegoVendor()" class="px-4 py-2 rounded-xl bg-[#be185d] text-white text-xs font-extrabold">Mulai Nego</button>
+            <button onclick="closeHp()" class="px-4 py-2 rounded-xl border-2 border-slate-300 text-xs font-extrabold text-[#0f172a]">Nanti</button>
+            <button onclick="resolveNegoVendor()" class="px-4 py-2 rounded-xl bg-[#1d4ed8] text-white text-xs font-extrabold">Mulai Nego</button>
           </div>
         </div>
       </div>
@@ -763,49 +650,49 @@ function renderHp() {
   let body = "";
   if (hpPage === "home") {
     body = `
-      <div class="bg-white border-2 border-[#e5d5bc] rounded-2xl p-3 space-y-1">
-        <div class="text-xs font-extrabold text-[#9c8c74]">AMBIS CAMP EO</div>
+      <div class="bg-white border-2 border-blue-200 rounded-2xl p-3 space-y-1">
+        <div class="text-xs font-extrabold text-blue-700">AMBIS CAMP EO</div>
         <div class="text-xl font-extrabold text-emerald-700">${formatRp(state.money)}</div>
-        <div class="text-[11px] font-bold text-[#7c6d58]">Slot ${state.clients.length}/3 • Gajian tgl 25</div>
+        <div class="text-[11px] font-bold text-slate-500">Slot ${state.clients.length}/3 • Gajian tgl 25</div>
       </div>
       <div class="grid grid-cols-3 gap-3 pt-2">
         ${hpIcon("leads","💬","Leads","bg-emerald-500")}
-        ${hpIcon("klien","📋","Klien","bg-rose-500")}
-        ${hpIcon("staf","👥","Staf","bg-amber-500")}
+        ${hpIcon("klien","📋","Klien","bg-blue-600")}
+        ${hpIcon("staf","👥","Tim (6)","bg-amber-500")}
       </div>
-      <button onclick="closeHp();gameStarted=false;document.getElementById('titleScreen').classList.remove('hidden');" class="w-full bg-white border-2 border-[#e5d5bc] py-2 rounded-xl text-xs font-bold mt-4">← Kembali ke Title Screen</button>
+      <button onclick="closeHp();gameStarted=false;document.getElementById('titleScreen').classList.remove('hidden');" class="w-full bg-white border-2 border-slate-200 py-2 rounded-xl text-xs font-bold mt-4">← Kembali ke Title Screen</button>
     `;
   } else if (hpPage === "leads") {
     body = `
       <div class="flex justify-between items-center">
-        <div class="font-extrabold text-[#881337]">Chat Leads <span class="bg-rose-100 text-rose-700 px-1.5 py-0.5 rounded text-[10px]">Slot ${state.clients.length}/3</span></div>
+        <div class="font-extrabold text-[#1e3a8a]">Chat Leads <span class="bg-blue-100 text-blue-700 px-1.5 py-0.5 rounded text-[10px]">Slot ${state.clients.length}/3</span></div>
       </div>
       <div class="space-y-2.5">
         ${state.leads.map(l => `
-          <div class="bg-white border-2 border-[#e5d5bc] rounded-2xl p-3 space-y-2">
+          <div class="bg-white border-2 border-slate-200 rounded-2xl p-3 space-y-2">
             <div class="flex justify-between">
               <div>
-                <div class="text-sm font-extrabold text-[#2d2638]">${l.name}</div>
-                <div class="text-[11px] text-[#7c6d58]">${l.pax} peserta • ${l.type}</div>
+                <div class="text-sm font-extrabold text-[#0f172a]">${l.name}</div>
+                <div class="text-[11px] text-slate-500">${l.pax} peserta • ${l.type}</div>
               </div>
               <div class="text-xs font-extrabold text-emerald-700">${formatRp(l.budget)}</div>
             </div>
-            <button onclick="acceptLead(${l.id})" class="w-full bg-emerald-600 text-white py-1.5 rounded-xl text-xs font-extrabold">Terima & Ambil DP 30%</button>
+            <button onclick="acceptLead(${l.id})" class="w-full bg-[#1d4ed8] text-white py-1.5 rounded-xl text-xs font-extrabold">Terima & Ambil DP 30%</button>
           </div>
         `).join("")}
       </div>
     `;
   } else if (hpPage === "klien") {
     body = `
-      <div class="font-extrabold text-[#881337]">Klien <span class="bg-rose-100 text-rose-700 px-1.5 py-0.5 rounded text-[10px]">Slot ${state.clients.length}/3</span></div>
+      <div class="font-extrabold text-[#1e3a8a]">Klien <span class="bg-blue-100 text-blue-700 px-1.5 py-0.5 rounded text-[10px]">Slot ${state.clients.length}/3</span></div>
       <div class="space-y-2.5">
         ${state.clients.map(c => `
-          <div onclick="openHp('detail', ${c.id})" class="bg-white border-2 border-[#e5d5bc] rounded-2xl p-3 flex items-center justify-between cursor-pointer">
+          <div onclick="openHp('detail', ${c.id})" class="bg-white border-2 border-slate-200 rounded-2xl p-3 flex items-center justify-between cursor-pointer">
             <div>
-              <div class="font-extrabold text-sm text-[#2d2638]">${c.name} <span class="bg-emerald-100 text-emerald-700 text-[9px] px-1.5 py-0.5 rounded">AUTO</span></div>
-              <div class="text-[11px] text-[#7c6d58]">${c.daysLeft} hari lagi • PIC ${c.pic}</div>
+              <div class="font-extrabold text-sm text-[#0f172a]">${c.name} <span class="bg-blue-100 text-blue-700 text-[9px] px-1.5 py-0.5 rounded">AUTO</span></div>
+              <div class="text-[11px] text-slate-500">${c.daysLeft} hari lagi • PIC ${c.pic}</div>
             </div>
-            <div class="text-sm font-extrabold text-amber-700">${c.progress}%</div>
+            <div class="text-sm font-extrabold text-[#1d4ed8]">${c.progress}%</div>
           </div>
         `).join("")}
       </div>
@@ -816,20 +703,20 @@ function renderHp() {
     const doneP = c.preps.filter(p => p.done).length;
     const estBersih = Math.floor(c.budget * 0.3);
     body = `
-      <button onclick="openHp('klien')" class="text-[11px] font-bold bg-white border border-[#d6c7b2] px-2.5 py-1 rounded-lg">← Kembali ke Daftar Klien</button>
-      <div class="bg-white border-2 border-[#e5d5bc] rounded-2xl p-3 space-y-2.5">
+      <button onclick="openHp('klien')" class="text-[11px] font-bold bg-white border border-slate-300 px-2.5 py-1 rounded-lg">← Kembali ke Daftar Klien</button>
+      <div class="bg-white border-2 border-blue-200 rounded-2xl p-3 space-y-2.5">
         <div class="flex justify-between items-center">
           <div>
-            <div class="font-extrabold text-base text-[#2d2638]">${c.name}</div>
-            <div class="text-[11px] text-[#7c6d58]">${c.dateStr} • ${c.pax} peserta</div>
+            <div class="font-extrabold text-base text-[#0f172a]">${c.name}</div>
+            <div class="text-[11px] text-slate-500">${c.dateStr} • ${c.pax} peserta</div>
           </div>
-          <div class="text-lg font-extrabold text-[#2d2638]">${c.progress}%</div>
+          <div class="text-lg font-extrabold text-[#1d4ed8]">${c.progress}%</div>
         </div>
         <div class="flex justify-between text-[11px] font-extrabold">
           <span>📋 ${c.stats.detail}</span><span>🎨 ${c.stats.estetika}</span><span>🤝 ${c.stats.sinergi}</span><span>❤️ ${c.stats.trust}</span><span class="text-rose-600">⚡ ${c.stats.miskom}</span>
         </div>
-        <div class="bg-[#fdf8f0] rounded-xl p-2 flex justify-between text-xs">
-          <span><b>PIC</b> ${c.pic}</span><span class="text-amber-700 font-bold">Owner</span>
+        <div class="bg-blue-50 rounded-xl p-2 flex justify-between text-xs">
+          <span><b>PIC</b> ${c.pic}</span><span class="text-blue-700 font-bold">Project Officer</span>
         </div>
         <div>
           <div class="flex justify-between text-[10px] font-bold mb-1"><span>Progres persiapan</span><span>${c.progress}%</span></div>
@@ -837,68 +724,74 @@ function renderHp() {
             <div class="step-fill" style="width:${Math.min(100, c.progress)}%"></div>
             ${[0,17,33,50,67,83].map(n => `<div class="step-dot ${c.progress >= n ? 'done' : ''}"></div>`).join("")}
           </div>
-          <div class="flex justify-between text-[9px] text-[#7c6d58] mt-1"><span>0%</span><span>17%</span><span>33%</span><span>50%</span><span>67%</span><span>83%</span></div>
+          <div class="flex justify-between text-[9px] text-slate-500 mt-1"><span>0%</span><span>17%</span><span>33%</span><span>50%</span><span>67%</span><span>83%</span></div>
         </div>
       </div>
 
-      <div class="flex bg-[#f1e5d1] p-1 rounded-xl text-xs font-extrabold">
-        <button onclick="detailTab='vendor';renderHp()" class="flex-1 py-1.5 rounded-lg ${detailTab==='vendor'?'bg-white text-[#2d2638]':'text-[#7c6d58]'}">Vendor (${doneV}/${c.vendors.length})</button>
-        <button onclick="detailTab='persiapan';renderHp()" class="flex-1 py-1.5 rounded-lg ${detailTab==='persiapan'?'bg-white text-[#2d2638]':'text-[#7c6d58]'}">Persiapan (${doneP}/${c.preps.length})</button>
+      <div class="flex bg-blue-100 p-1 rounded-xl text-xs font-extrabold">
+        <button onclick="detailTab='vendor';renderHp()" class="flex-1 py-1.5 rounded-lg ${detailTab==='vendor'?'bg-white text-[#1e3a8a]':'text-blue-700'}">Vendor (${doneV}/${c.vendors.length})</button>
+        <button onclick="detailTab='persiapan';renderHp()" class="flex-1 py-1.5 rounded-lg ${detailTab==='persiapan'?'bg-white text-[#1e3a8a]':'text-blue-700'}">Persiapan (${doneP}/${c.preps.length})</button>
       </div>
 
       <div class="space-y-1.5">
         ${detailTab === 'vendor'
           ? c.vendors.map((v,i) => `
-            <div class="bg-white border border-[#e5d5bc] rounded-xl p-2.5 flex justify-between items-center text-xs">
-              <div><div class="font-extrabold">${i+1}. ${v.name} <span class="bg-amber-100 text-amber-800 text-[9px] px-1.5 py-0.5 rounded">${v.tag}</span></div><div class="text-[10px] text-[#7c6d58]">${v.vendor}</div></div>
+            <div class="bg-white border border-slate-200 rounded-xl p-2.5 flex justify-between items-center text-xs">
+              <div><div class="font-extrabold">${i+1}. ${v.name} <span class="bg-blue-100 text-blue-800 text-[9px] px-1.5 py-0.5 rounded">${v.tag}</span></div><div class="text-[10px] text-slate-500">${v.vendor}</div></div>
               <span>${v.done ? '✅' : '⏳'}</span>
             </div>
           `).join("")
           : c.preps.map(p => `
-            <div class="bg-white border border-[#e5d5bc] rounded-xl p-2.5 flex justify-between items-center text-xs">
-              <div><div class="font-extrabold">${p.name}</div><div class="text-[10px] text-[#7c6d58]">${p.note}</div></div>
-              <span class="text-[10px] font-bold ${p.done?'text-emerald-600':'text-[#9c8c74]'}">${p.done?'✅':'Terkunci'}</span>
+            <div class="bg-white border border-slate-200 rounded-xl p-2.5 flex justify-between items-center text-xs">
+              <div><div class="font-extrabold">${p.name}</div><div class="text-[10px] text-slate-500">${p.note}</div></div>
+              <span class="text-[10px] font-bold ${p.done?'text-emerald-600':'text-slate-400'}">${p.done?'✅':'Terkunci'}</span>
             </div>
           `).join("")}
       </div>
 
-      <div class="bg-white border border-[#e5d5bc] rounded-xl p-2.5 text-[11px] space-y-1">
+      <div class="bg-white border border-slate-200 rounded-xl p-2.5 text-[11px] space-y-1">
         <div class="flex justify-between"><span>DP 30%</span><span class="font-bold text-emerald-700">Masuk (+${formatRp(c.dp)})</span></div>
         <div class="flex justify-between"><span>Estimasi sisa bersih</span><span class="font-bold text-emerald-700">${formatRp(estBersih)}</span></div>
         <div class="flex justify-between border-t pt-1 font-extrabold"><span>Kontrak</span><span>${formatRp(c.budget)}</span></div>
       </div>
 
       <div class="flex gap-2">
-        <button onclick="boostProgress(${c.id})" class="flex-1 bg-white border-2 border-[#d6c7b2] py-2 rounded-xl text-[11px] font-extrabold">Kebut +5% (15 Ide)</button>
-        <button onclick="showToast('Auto Hari-H aktif!')" class="bg-[#be185d] text-white px-3 py-2 rounded-xl text-[11px] font-extrabold">Auto Hari H: ON</button>
+        <button onclick="boostProgress(${c.id})" class="flex-1 bg-white border-2 border-slate-300 py-2 rounded-xl text-[11px] font-extrabold">Kebut +5% (15 Ide)</button>
+        <button onclick="showToast('Auto Hari-H aktif!')" class="bg-[#1d4ed8] text-white px-3 py-2 rounded-xl text-[11px] font-extrabold">Auto Hari H: ON</button>
       </div>
     `;
   } else if (hpPage === "staf") {
     body = `
-      <div class="font-extrabold text-[#881337]">Staf (${state.staff.length}/3)</div>
+      <div class="font-extrabold text-[#1e3a8a]">Tim Ambis Camp EO (${state.staff.length} orang)</div>
       <div class="space-y-2">
         ${state.staff.map(s => `
-          <div class="bg-white border-2 border-[#e5d5bc] rounded-2xl p-3 flex justify-between items-center text-xs">
-            <div class="flex items-center gap-2"><span class="text-2xl">${s.sprite || '🧑‍💼'}</span><div><div class="font-extrabold">${s.name}</div><div class="text-[10px] text-[#7c6d58]">${s.role}</div></div></div>
-            <div class="font-bold">${formatRp(s.salary)}/bln</div>
+          <div class="bg-white border-2 border-slate-200 rounded-2xl p-2.5 flex justify-between items-center text-xs">
+            <div class="flex items-center gap-2.5">
+              <img src="${s.sprite}" alt="${s.name}" class="w-10 h-10 object-contain" />
+              <div>
+                <div class="font-extrabold">${s.name}</div>
+                <div class="text-[10px] text-slate-500">${s.role}</div>
+              </div>
+            </div>
+            <div class="font-bold ${s.salary===0?'text-blue-700':''}">${s.salary===0?'Owner':formatRp(s.salary)+'/bln'}</div>
           </div>
         `).join("")}
       </div>
-      <button onclick="if(confirm('Reset slot ini?')){localStorage.removeItem('ambis_camp_slot_'+activeSlot);state=JSON.parse(JSON.stringify(DEFAULT_STATE));closeHp();renderWorld();}" class="w-full bg-gray-200 py-2 rounded-xl text-xs font-bold mt-2">Reset Slot ${activeSlot}</button>
+      <button onclick="if(confirm('Reset slot ini?')){localStorage.removeItem('ambis_camp_v5_slot_'+activeSlot);state=JSON.parse(JSON.stringify(DEFAULT_STATE));closeHp();renderWorld();}" class="w-full bg-slate-200 py-2 rounded-xl text-xs font-bold mt-2">Reset Slot ${activeSlot}</button>
     `;
   }
 
   layer.innerHTML = `
     <div class="hp-overlay">
       <div class="hp-frame">
-        <div class="bg-[#2d2638] text-white px-4 py-1.5 flex justify-between text-[10px] font-bold">
+        <div class="bg-[#0f172a] text-white px-4 py-1.5 flex justify-between text-[10px] font-bold">
           <span>${String(state.hour).padStart(2,'0')}:00</span>
           <span>${state.day} ${MONTHS[state.monthIdx]} • 5G</span>
         </div>
         <div class="flex-1 overflow-y-auto hide-scroll p-3 space-y-2.5">${body}</div>
-        <div class="bg-[#2d2638] px-3 py-2 flex gap-2 text-xs font-bold text-white">
-          <button onclick="openHp('home')" class="flex-1 bg-[#3f374f] py-1.5 rounded-lg">⌂ Home</button>
-          <button onclick="closeHp()" class="flex-1 bg-[#be185d] py-1.5 rounded-lg">✕ Tutup</button>
+        <div class="bg-[#0f172a] px-3 py-2 flex gap-2 text-xs font-bold text-white">
+          <button onclick="openHp('home')" class="flex-1 bg-slate-700 py-1.5 rounded-lg">⌂ Home</button>
+          <button onclick="closeHp()" class="flex-1 bg-[#1d4ed8] py-1.5 rounded-lg">✕ Tutup</button>
         </div>
       </div>
     </div>
