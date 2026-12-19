@@ -52,7 +52,7 @@
       border-radius: 12px;
       font-size: 12px;
       font-weight: 600;
-      z-index: 50;
+      z-index: 60;
       white-space: nowrap;
       box-shadow: 0 4px 14px rgba(0,0,0,0.3);
       animation: fadeUp 0.25s ease-out;
@@ -60,6 +60,16 @@
     @keyframes fadeUp {
       from { opacity: 0; transform: translate(-50%, 10px); }
       to { opacity: 1; transform: translate(-50%, 0); }
+    }
+    .modal-bg {
+      position: absolute;
+      inset: 0;
+      background: rgba(30, 27, 46, 0.72);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+      z-index: 50;
     }
   </style>
 </head>
@@ -83,6 +93,9 @@
     <button onclick="togglePause()" id="pauseBtn" class="flex-1 bg-[#e11d48] hover:bg-[#be123c] py-2 rounded-xl transition">⏸ Jeda</button>
   </div>
 
+  <!-- Modal Container -->
+  <div id="modalArea"></div>
+
   <!-- Toast Container -->
   <div id="toastArea"></div>
 </div>
@@ -94,7 +107,7 @@ const DEFAULT_STATE = {
   reputation: 1.0,
   ideas: 20,
   eventsDone: 0,
-  officeLevel: 1, // 1: Ruko Kecil, 2: Studio Event, 3: Markas Ambis HQ
+  officeLevel: 1,
   dailyClaimedDay: -1,
   dailyStreak: 0,
   paused: false,
@@ -135,12 +148,64 @@ const CANDIDATES = [
   { name: "Nadia", role: "Project Officer", salary: 5000000, speed: 10, fee: 4000000 }
 ];
 
+const DRAMA_EVENTS = [
+  {
+    title: "Kamar Hotel Telat Ready!",
+    desc: "Pihak hotel baru bisa check-in jam 16:00 padahal peserta datang siang.",
+    optA: {
+      label: "Bikin Ice Breaking di Aula (-Rp1jt)",
+      effect: () => { addCashflow("Sewa Aula & Snack Tambahan", -1000000); state.reputation = Math.min(5, +(state.reputation + 0.1).toFixed(2)); return "Ortu senang, acara tetap rapi! (+0.1 ★)"; }
+    },
+    optB: {
+      label: "Biarkan Nunggu di Lobi (Gratis)",
+      effect: () => { state.reputation = Math.max(0.5, +(state.reputation - 0.15).toFixed(2)); return "Peserta ngeluh di grup WA! (-0.15 ★)"; }
+    }
+  },
+  {
+    title: "Modul Kurang Cetak!",
+    desc: "Baru ketahuan ada 15 peserta tambahan belum kebagian modul belajar.",
+    optA: {
+      label: "Cetak Kilat Hari Ini (-Rp2,5jt)",
+      effect: () => { addCashflow("Cetak Kilat Modul", -2500000); return "Modul aman tepat waktu!"; }
+    },
+    optB: {
+      label: "Bagi PDF Dulu (+5% Progres)",
+      effect: () => { state.reputation = Math.max(0.5, +(state.reputation - 0.1).toFixed(2)); if (state.activeEvents[0]) state.activeEvents[0].progress = Math.min(100, state.activeEvents[0].progress + 5); return "Cepat, tapi sebagian ortu protes (-0.1 ★)"; }
+    }
+  },
+  {
+    title: "Reels Camp Viral / FYP!",
+    desc: "Video keseruan camp kemarin tiba-tiba rame di sosmed dan banyak yang DM.",
+    optA: {
+      label: "Klaim Momentum (+8 Ide, +0.15 ★)",
+      effect: () => { state.ideas += 8; state.reputation = Math.min(5, +(state.reputation + 0.15).toFixed(2)); return "Brand awareness naik pesat!"; }
+    },
+    optB: {
+      label: "Langsung Open Pre-Order (+Rp4jt)",
+      effect: () => { addCashflow("DP Peserta dari FYP", 4000000); return "Lumayan banget cuan dadakan!"; }
+    }
+  },
+  {
+    title: "Tentor Utama Sakit",
+    desc: "Salah satu tentor favorit izin demam H-1 sesi intensif.",
+    optA: {
+      label: "Hire Tentor Pengganti (-Rp3jt)",
+      effect: () => { addCashflow("Fee Tentor Pengganti", -3000000); return "Kelas tetap jalan mulus!"; }
+    },
+    optB: {
+      label: "Tim Internal Handle (Progres -10%)",
+      effect: () => { if (state.activeEvents[0]) state.activeEvents[0].progress = Math.max(0, state.activeEvents[0].progress - 10); return "Tim agak keteteran, progres turun 10%"; }
+    }
+  }
+];
+
 let state = loadState();
 let currentView = "home";
 let historyStack = [];
 let usahaTab = "kantor";
 let stafTab = "tim";
 let klienTab = "aktif";
+let activeModal = false;
 
 function loadState() {
   try {
@@ -164,7 +229,14 @@ function currentDateStr() {
 function showToast(msg) {
   const area = document.getElementById("toastArea");
   area.innerHTML = `<div class="toast">${msg}</div>`;
-  setTimeout(() => { area.innerHTML = ""; }, 2300);
+  setTimeout(() => { area.innerHTML = ""; }, 2500);
+}
+
+function closeModal() {
+  document.getElementById("modalArea").innerHTML = "";
+  activeModal = false;
+  state.paused = false;
+  updateHeader();
 }
 
 function getOffice() {
@@ -183,6 +255,7 @@ function goBack() {
 }
 
 function togglePause() {
+  if (activeModal) return;
   state.paused = !state.paused;
   updateHeader();
   showToast(state.paused ? "Waktu dijeda" : "Waktu dilanjutkan");
@@ -206,7 +279,7 @@ function addCashflow(text, amount) {
 
 // Game Loop (1 jam in-game tiap 1.5 detik)
 setInterval(() => {
-  if (state.paused) return;
+  if (state.paused || activeModal) return;
   state.hour += state.speed;
   if (state.hour >= 24) {
     state.hour = 0;
@@ -248,11 +321,121 @@ setInterval(() => {
       state.monthIdx++;
       if (state.monthIdx > 11) { state.monthIdx = 0; state.year++; }
     }
+
+    // Drama Acak (28% peluang per hari jika ada event aktif)
+    if (state.activeEvents.length > 0 && Math.random() < 0.28 && !activeModal) {
+      triggerDrama();
+    }
+
     saveState();
   }
   updateHeader();
   if (["home", "klien", "dompet"].includes(currentView)) render();
 }, 1500);
+
+function triggerDrama() {
+  const drama = DRAMA_EVENTS[Math.floor(Math.random() * DRAMA_EVENTS.length)];
+  activeModal = true;
+  state.paused = true;
+  updateHeader();
+  window._currentDrama = drama;
+  document.getElementById("modalArea").innerHTML = `
+    <div class="modal-bg">
+      <div class="bg-[#fff9f0] border-4 border-[#2d2638] rounded-3xl p-5 w-full space-y-3 shadow-2xl">
+        <div class="inline-block bg-rose-100 text-rose-700 text-[10px] font-extrabold px-2.5 py-1 rounded-full">⚡ DRAMA / EVENT ACAK</div>
+        <h3 class="text-base font-extrabold text-[#2d2638]">${drama.title}</h3>
+        <p class="text-xs text-[#5c5040] leading-relaxed">${drama.desc}</p>
+        <div class="space-y-2 pt-1">
+          <button onclick="resolveDrama('A')" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 px-3 rounded-xl text-xs font-bold text-left">${drama.optA.label}</button>
+          <button onclick="resolveDrama('B')" class="w-full bg-amber-500 hover:bg-amber-600 text-white py-2.5 px-3 rounded-xl text-xs font-bold text-left">${drama.optB.label}</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function resolveDrama(choice) {
+  const msg = choice === 'A' ? window._currentDrama.optA.effect() : window._currentDrama.optB.effect();
+  saveState();
+  closeModal();
+  showToast(msg);
+  render();
+}
+
+function openNegotiation(leadId) {
+  const office = getOffice();
+  if (state.activeEvents.length >= office.maxSlots) return showToast("Slot event penuh! Upgrade kantor dulu.");
+  const lead = state.leads.find(l => l.id === leadId);
+  if (!lead) return;
+  activeModal = true;
+  state.paused = true;
+  updateHeader();
+
+  const pNormal = lead.type === "Sensitif Harga" ? 65 : 85;
+  const pDiscount = 95;
+  const pUp = lead.type === "Ambisius" ? 65 : (lead.type === "Realistis" ? 45 : 25);
+
+  document.getElementById("modalArea").innerHTML = `
+    <div class="modal-bg">
+      <div class="bg-[#fff9f0] border-4 border-[#2d2638] rounded-3xl p-5 w-full space-y-3 shadow-2xl">
+        <div class="flex justify-between items-start">
+          <div>
+            <div class="text-[10px] font-extrabold text-emerald-700">💬 NEGOSIASI HARGA</div>
+            <h3 class="text-base font-extrabold text-[#2d2638]">${lead.name}</h3>
+            <div class="text-[11px] text-[#7c6d58]">${lead.pax} peserta • Tipe: <b>${lead.type}</b></div>
+          </div>
+          <button onclick="closeModal()" class="text-[#7c6d58] font-extrabold text-sm px-2">✕</button>
+        </div>
+        <div class="bg-white rounded-xl p-3 border border-[#f1e5d1] text-xs">
+          Budget Awal Klien: <span class="font-extrabold text-emerald-700">${formatRp(lead.budget)}</span>
+        </div>
+        <div class="space-y-2">
+          <button onclick="resolveNego(${lead.id}, 0.9, ${pDiscount})" class="w-full bg-amber-500 hover:bg-amber-600 text-white p-2.5 rounded-xl text-xs font-bold flex justify-between items-center">
+            <span>Diskon 10% (${formatRp(lead.budget * 0.9)})</span>
+            <span class="bg-white/20 px-2 py-0.5 rounded-md">${pDiscount}%</span>
+          </button>
+          <button onclick="resolveNego(${lead.id}, 1.0, ${pNormal})" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white p-2.5 rounded-xl text-xs font-bold flex justify-between items-center">
+            <span>Harga Normal (${formatRp(lead.budget)})</span>
+            <span class="bg-white/20 px-2 py-0.5 rounded-md">${pNormal}%</span>
+          </button>
+          <button onclick="resolveNego(${lead.id}, 1.15, ${pUp})" class="w-full bg-rose-600 hover:bg-rose-700 text-white p-2.5 rounded-xl text-xs font-bold flex justify-between items-center">
+            <span>Markup +15% (${formatRp(lead.budget * 1.15)})</span>
+            <span class="bg-white/20 px-2 py-0.5 rounded-md">${pUp}%</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function resolveNego(leadId, mult, chance) {
+  const idx = state.leads.findIndex(l => l.id === leadId);
+  if (idx === -1) return closeModal();
+  const lead = state.leads[idx];
+  const roll = Math.random() * 100;
+  closeModal();
+
+  if (roll <= chance) {
+    state.leads.splice(idx, 1);
+    const finalBudget = Math.floor(lead.budget * mult);
+    state.activeEvents.push({
+      id: Date.now(),
+      name: lead.name,
+      venue: "Hotel Partner",
+      task: "Rundown & Alokasi Kamar",
+      progress: 10,
+      daysLeft: lead.daysLeft,
+      budget: finalBudget,
+      auto: true
+    });
+    showToast(`Deal ${formatRp(finalBudget)}! Masuk Event Aktif.`);
+  } else {
+    state.leads.splice(idx, 1);
+    showToast(`Gagal! ${lead.name} batal karena harga.`);
+  }
+  saveState();
+  render();
+}
 
 function claimDaily() {
   if (state.dailyClaimedDay === state.day) return showToast("Sudah absen hari ini!");
@@ -292,27 +475,6 @@ function toggleAuto(id) {
   const ev = state.activeEvents.find(e => e.id === id);
   if (!ev) return;
   ev.auto = !ev.auto;
-  saveState();
-  render();
-}
-
-function acceptLead(id) {
-  const office = getOffice();
-  if (state.activeEvents.length >= office.maxSlots) return showToast("Slot event penuh! Upgrade kantor dulu.");
-  const idx = state.leads.findIndex(l => l.id === id);
-  if (idx === -1) return;
-  const lead = state.leads.splice(idx, 1)[0];
-  state.activeEvents.push({
-    id: Date.now(),
-    name: lead.name,
-    venue: "Hotel Partner",
-    task: "Rundown & Alokasi Kamar",
-    progress: 10,
-    daysLeft: lead.daysLeft,
-    budget: lead.budget,
-    auto: true
-  });
-  showToast(`Deal! ${lead.name} masuk Event Aktif`);
   saveState();
   render();
 }
@@ -460,7 +622,7 @@ function render() {
               </div>
               <span class="text-xs font-extrabold text-emerald-700">${formatRp(l.budget)}</span>
             </div>
-            <button onclick="acceptLead(${l.id})" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-1.5 rounded-xl text-xs font-bold">Terima Event</button>
+            <button onclick="openNegotiation(${l.id})" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-1.5 rounded-xl text-xs font-bold">Negosiasi & Deal</button>
           </div>
         `).join('') : '<div class="text-center text-xs text-[#7c6d58] py-6">Belum ada leads masuk. Klik Canvassing!</div>'}
       </div>
