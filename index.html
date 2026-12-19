@@ -101,6 +101,57 @@
 </div>
 
 <script>
+// === WEB AUDIO API SOUND EFFECTS ===
+let audioCtx = null;
+function initAudio() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+}
+
+function playSfx(type) {
+  if (!state.sound) return;
+  try {
+    initAudio();
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+
+    if (type === 'click') {
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(520, now);
+      osc.frequency.exponentialRampToValueAtTime(280, now + 0.05);
+      gain.gain.setValueAtTime(0.08, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+      osc.start(now); osc.stop(now + 0.05);
+    } else if (type === 'cash') {
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(587, now);
+      osc.frequency.setValueAtTime(880, now + 0.08);
+      osc.frequency.setValueAtTime(1174, now + 0.16);
+      gain.gain.setValueAtTime(0.12, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+      osc.start(now); osc.stop(now + 0.35);
+    } else if (type === 'error') {
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(220, now);
+      osc.frequency.linearRampToValueAtTime(150, now + 0.18);
+      gain.gain.setValueAtTime(0.07, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+      osc.start(now); osc.stop(now + 0.2);
+    } else if (type === 'drama') {
+      osc.type = 'square';
+      osc.frequency.setValueAtTime(440, now);
+      osc.frequency.setValueAtTime(349, now + 0.1);
+      osc.frequency.setValueAtTime(440, now + 0.2);
+      gain.gain.setValueAtTime(0.06, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+      osc.start(now); osc.stop(now + 0.35);
+    }
+  } catch (e) {}
+}
+
 const DEFAULT_STATE = {
   day: 7, monthIdx: 11, year: 2026, hour: 8,
   money: 80000000,
@@ -112,6 +163,7 @@ const DEFAULT_STATE = {
   dailyStreak: 0,
   paused: false,
   speed: 1,
+  sound: true,
   staff: [
     { id: 1, name: "Raka", role: "LO & Peserta", salary: 3000000, speed: 5 },
     { id: 2, name: "Dina", role: "Logistik & Hotel", salary: 3200000, speed: 6 }
@@ -200,6 +252,7 @@ const DRAMA_EVENTS = [
 ];
 
 let state = loadState();
+if (state.sound === undefined) state.sound = true;
 let currentView = "home";
 let historyStack = [];
 let usahaTab = "kantor";
@@ -233,6 +286,7 @@ function showToast(msg) {
 }
 
 function closeModal() {
+  playSfx('click');
   document.getElementById("modalArea").innerHTML = "";
   activeModal = false;
   state.paused = false;
@@ -244,21 +298,32 @@ function getOffice() {
 }
 
 function navigate(view) {
+  playSfx('click');
   if (currentView !== view) historyStack.push(currentView);
   currentView = view;
   render();
 }
 
 function goBack() {
+  playSfx('click');
   currentView = historyStack.length ? historyStack.pop() : "home";
   render();
 }
 
 function togglePause() {
   if (activeModal) return;
+  playSfx('click');
   state.paused = !state.paused;
   updateHeader();
   showToast(state.paused ? "Waktu dijeda" : "Waktu dilanjutkan");
+}
+
+function toggleSound() {
+  state.sound = !state.sound;
+  if (state.sound) playSfx('click');
+  saveState();
+  render();
+  showToast(state.sound ? "Suara ON" : "Suara OFF");
 }
 
 function updateHeader() {
@@ -299,6 +364,7 @@ setInterval(() => {
     // Deadline check
     state.activeEvents = state.activeEvents.filter(ev => {
       if (ev.daysLeft <= 0 && ev.progress < 100) {
+        playSfx('error');
         state.reputation = Math.max(0.5, Number((state.reputation - 0.3).toFixed(2)));
         showToast(`Event gagal tepat waktu: ${ev.name}`);
         return false;
@@ -313,6 +379,7 @@ setInterval(() => {
       const divOps = Object.values(state.divisions).filter(d => d.owned).reduce((a, b) => a + b.ops, 0);
       const totalBill = totalSalary + rent + divOps;
       addCashflow("Gajian, Sewa & Ops Divisi", -totalBill);
+      playSfx('error');
       showToast(`Tagihan bulanan terpotong: ${formatRp(totalBill)}`);
     }
 
@@ -334,6 +401,7 @@ setInterval(() => {
 }, 1500);
 
 function triggerDrama() {
+  playSfx('drama');
   const drama = DRAMA_EVENTS[Math.floor(Math.random() * DRAMA_EVENTS.length)];
   activeModal = true;
   state.paused = true;
@@ -355,6 +423,7 @@ function triggerDrama() {
 }
 
 function resolveDrama(choice) {
+  playSfx('click');
   const msg = choice === 'A' ? window._currentDrama.optA.effect() : window._currentDrama.optB.effect();
   saveState();
   closeModal();
@@ -363,8 +432,12 @@ function resolveDrama(choice) {
 }
 
 function openNegotiation(leadId) {
+  playSfx('click');
   const office = getOffice();
-  if (state.activeEvents.length >= office.maxSlots) return showToast("Slot event penuh! Upgrade kantor dulu.");
+  if (state.activeEvents.length >= office.maxSlots) {
+    playSfx('error');
+    return showToast("Slot event penuh! Upgrade kantor dulu.");
+  }
   const lead = state.leads.find(l => l.id === leadId);
   if (!lead) return;
   activeModal = true;
@@ -416,6 +489,7 @@ function resolveNego(leadId, mult, chance) {
   closeModal();
 
   if (roll <= chance) {
+    playSfx('cash');
     state.leads.splice(idx, 1);
     const finalBudget = Math.floor(lead.budget * mult);
     state.activeEvents.push({
@@ -430,6 +504,7 @@ function resolveNego(leadId, mult, chance) {
     });
     showToast(`Deal ${formatRp(finalBudget)}! Masuk Event Aktif.`);
   } else {
+    playSfx('error');
     state.leads.splice(idx, 1);
     showToast(`Gagal! ${lead.name} batal karena harga.`);
   }
@@ -438,7 +513,11 @@ function resolveNego(leadId, mult, chance) {
 }
 
 function claimDaily() {
-  if (state.dailyClaimedDay === state.day) return showToast("Sudah absen hari ini!");
+  if (state.dailyClaimedDay === state.day) {
+    playSfx('error');
+    return showToast("Sudah absen hari ini!");
+  }
+  playSfx('cash');
   state.dailyClaimedDay = state.day;
   state.dailyStreak++;
   addCashflow("Bonus Absen Harian", 500000);
@@ -451,6 +530,7 @@ function claimDaily() {
 function finishEvent(id) {
   const idx = state.activeEvents.findIndex(e => e.id === id);
   if (idx === -1) return;
+  playSfx('cash');
   const ev = state.activeEvents.splice(idx, 1)[0];
   let discount = state.divisions.modul.owned ? 0.15 : 0;
   let profit = Math.floor(ev.budget * (0.55 + discount));
@@ -466,6 +546,7 @@ function finishEvent(id) {
 function workManual(id) {
   const ev = state.activeEvents.find(e => e.id === id);
   if (!ev) return;
+  playSfx('click');
   ev.progress = Math.min(100, ev.progress + 5);
   if (ev.progress >= 100) finishEvent(ev.id);
   else { saveState(); render(); }
@@ -474,13 +555,18 @@ function workManual(id) {
 function toggleAuto(id) {
   const ev = state.activeEvents.find(e => e.id === id);
   if (!ev) return;
+  playSfx('click');
   ev.auto = !ev.auto;
   saveState();
   render();
 }
 
 function canvassLeads() {
-  if (state.money < 500000) return showToast("Saldo kurang!");
+  if (state.money < 500000) {
+    playSfx('error');
+    return showToast("Saldo kurang!");
+  }
+  playSfx('cash');
   addCashflow("Canvassing Sekolah/Komunitas", -500000);
   const pools = ["SMAN 8 Jakarta", "Alumni Camp 2027", "Rombongan Bimbel Kota", "Kelas 12 Intensif", "Forum Ortu SNBT"];
   const types = ["Sensitif Harga", "Realistis", "Ambisius"];
@@ -501,9 +587,16 @@ function canvassLeads() {
 
 function hireStaff(candIdx) {
   const office = getOffice();
-  if (state.staff.length >= office.maxStaff) return showToast("Kapasitas staf penuh!");
+  if (state.staff.length >= office.maxStaff) {
+    playSfx('error');
+    return showToast("Kapasitas staf penuh!");
+  }
   const c = CANDIDATES[candIdx];
-  if (state.money < c.fee) return showToast("Saldo tidak cukup untuk fee rekrut!");
+  if (state.money < c.fee) {
+    playSfx('error');
+    return showToast("Saldo tidak cukup untuk fee rekrut!");
+  }
+  playSfx('cash');
   addCashflow(`Rekrut ${c.name}`, -c.fee);
   state.staff.push({ id: Date.now(), name: c.name, role: c.role, salary: c.salary, speed: c.speed });
   showToast(`${c.name} bergabung ke tim!`);
@@ -514,9 +607,10 @@ function hireStaff(candIdx) {
 function upgradeOffice() {
   const next = OFFICES[state.officeLevel];
   if (!next) return;
-  if (state.reputation < next.reqRep) return showToast(`Butuh reputasi ${next.reqRep}`);
-  if (state.eventsDone < next.reqDone) return showToast(`Butuh ${next.reqDone} event selesai`);
-  if (state.money < next.cost) return showToast("Saldo belum cukup!");
+  if (state.reputation < next.reqRep) { playSfx('error'); return showToast(`Butuh reputasi ${next.reqRep}`); }
+  if (state.eventsDone < next.reqDone) { playSfx('error'); return showToast(`Butuh ${next.reqDone} event selesai`); }
+  if (state.money < next.cost) { playSfx('error'); return showToast("Saldo belum cukup!"); }
+  playSfx('cash');
   addCashflow(`Upgrade Kantor: ${next.name}`, -next.cost);
   state.officeLevel++;
   showToast(`Kantor di-upgrade ke ${next.name}!`);
@@ -527,7 +621,8 @@ function upgradeOffice() {
 function buyDivision(key) {
   const div = state.divisions[key];
   if (div.owned) return;
-  if (state.money < div.capital) return showToast("Modal kurang!");
+  if (state.money < div.capital) { playSfx('error'); return showToast("Modal kurang!"); }
+  playSfx('cash');
   addCashflow(`Buka ${div.name}`, -div.capital);
   div.owned = true;
   showToast(`${div.name} resmi dibuka!`);
@@ -537,13 +632,15 @@ function buyDivision(key) {
 
 function runPromo(type) {
   if (type === "boost") {
-    if (state.money < 5000000 || state.ideas < 10) return showToast("Butuh Rp5jt & 10 Ide");
+    if (state.money < 5000000 || state.ideas < 10) { playSfx('error'); return showToast("Butuh Rp5jt & 10 Ide"); }
+    playSfx('cash');
     addCashflow("Promosi: Boost Postingan", -5000000);
     state.ideas -= 10;
     state.reputation = Math.min(5.0, Number((state.reputation + 0.25).toFixed(2)));
     showToast("Reputasi naik +0.25!");
   } else {
-    if (state.money < 15000000 || state.ideas < 25) return showToast("Butuh Rp15jt & 25 Ide");
+    if (state.money < 15000000 || state.ideas < 25) { playSfx('error'); return showToast("Butuh Rp15jt & 25 Ide"); }
+    playSfx('cash');
     addCashflow("Promosi: Roadshow Sekolah", -15000000);
     state.ideas -= 25;
     state.reputation = Math.min(5.0, Number((state.reputation + 0.5).toFixed(2)));
@@ -555,6 +652,7 @@ function runPromo(type) {
 
 function resetGame() {
   if (confirm("Reset semua progress Ambis Camp EO?")) {
+    playSfx('error');
     localStorage.removeItem("ambis_camp_eo_save");
     state = JSON.parse(JSON.stringify(DEFAULT_STATE));
     currentView = "home";
@@ -635,8 +733,8 @@ function render() {
       <div class="flex justify-between items-center">
         <h2 class="text-lg font-extrabold text-[#2d2638]">Event</h2>
         <div class="flex gap-1 bg-[#f1e5d1] p-1 rounded-xl text-[11px] font-bold">
-          <button onclick="klienTab='aktif';render()" class="px-2.5 py-1 rounded-lg ${klienTab==='aktif'?'bg-white text-[#2d2638]':'text-[#7c6d58]'}">Aktif</button>
-          <button onclick="klienTab='riwayat';render()" class="px-2.5 py-1 rounded-lg ${klienTab==='riwayat'?'bg-white text-[#2d2638]':'text-[#7c6d58]'}">Riwayat</button>
+          <button onclick="playSfx('click');klienTab='aktif';render()" class="px-2.5 py-1 rounded-lg ${klienTab==='aktif'?'bg-white text-[#2d2638]':'text-[#7c6d58]'}">Aktif</button>
+          <button onclick="playSfx('click');klienTab='riwayat';render()" class="px-2.5 py-1 rounded-lg ${klienTab==='riwayat'?'bg-white text-[#2d2638]':'text-[#7c6d58]'}">Riwayat</button>
         </div>
       </div>
       ${klienTab === 'aktif' ? (state.activeEvents.length ? state.activeEvents.map(ev => `
@@ -673,8 +771,8 @@ function render() {
           <div class="text-[11px] text-[#7c6d58]">Gaji bulanan: ${formatRp(totalSalary)}</div>
         </div>
         <div class="flex gap-1 bg-[#f1e5d1] p-1 rounded-xl text-[11px] font-bold">
-          <button onclick="stafTab='tim';render()" class="px-2.5 py-1 rounded-lg ${stafTab==='tim'?'bg-white text-[#2d2638]':'text-[#7c6d58]'}">Tim</button>
-          <button onclick="stafTab='rekrut';render()" class="px-2.5 py-1 rounded-lg ${stafTab==='rekrut'?'bg-white text-[#2d2638]':'text-[#7c6d58]'}">Rekrut</button>
+          <button onclick="playSfx('click');stafTab='tim';render()" class="px-2.5 py-1 rounded-lg ${stafTab==='tim'?'bg-white text-[#2d2638]':'text-[#7c6d58]'}">Tim</button>
+          <button onclick="playSfx('click');stafTab='rekrut';render()" class="px-2.5 py-1 rounded-lg ${stafTab==='rekrut'?'bg-white text-[#2d2638]':'text-[#7c6d58]'}">Rekrut</button>
         </div>
       </div>
       ${stafTab === 'tim' ? state.staff.map(s => `
@@ -700,9 +798,9 @@ function render() {
     screen.innerHTML = `
       <h2 class="text-lg font-extrabold text-[#2d2638]">Usaha</h2>
       <div class="flex gap-1 bg-[#f1e5d1] p-1 rounded-xl text-xs font-bold">
-        <button onclick="usahaTab='kantor';render()" class="flex-1 py-1.5 rounded-lg ${usahaTab==='kantor'?'bg-white text-[#2d2638]':'text-[#7c6d58]'}">Kantor</button>
-        <button onclick="usahaTab='divisi';render()" class="flex-1 py-1.5 rounded-lg ${usahaTab==='divisi'?'bg-white text-[#2d2638]':'text-[#7c6d58]'}">Divisi</button>
-        <button onclick="usahaTab='promosi';render()" class="flex-1 py-1.5 rounded-lg ${usahaTab==='promosi'?'bg-white text-[#2d2638]':'text-[#7c6d58]'}">Promosi</button>
+        <button onclick="playSfx('click');usahaTab='kantor';render()" class="flex-1 py-1.5 rounded-lg ${usahaTab==='kantor'?'bg-white text-[#2d2638]':'text-[#7c6d58]'}">Kantor</button>
+        <button onclick="playSfx('click');usahaTab='divisi';render()" class="flex-1 py-1.5 rounded-lg ${usahaTab==='divisi'?'bg-white text-[#2d2638]':'text-[#7c6d58]'}">Divisi</button>
+        <button onclick="playSfx('click');usahaTab='promosi';render()" class="flex-1 py-1.5 rounded-lg ${usahaTab==='promosi'?'bg-white text-[#2d2638]':'text-[#7c6d58]'}">Promosi</button>
       </div>
       ${usahaTab === 'kantor' ? `
         <div class="bg-white rounded-2xl p-4 border-2 border-[#f1e5d1] space-y-1">
@@ -760,11 +858,17 @@ function render() {
         <div class="flex justify-between items-center text-sm font-bold">
           <span>Kecepatan Waktu</span>
           <div class="flex gap-1">
-            <button onclick="state.speed=1;render()" class="px-3 py-1 rounded-lg ${state.speed===1?'bg-[#2d2638] text-white':'bg-gray-200'}">1x</button>
-            <button onclick="state.speed=2;render()" class="px-3 py-1 rounded-lg ${state.speed===2?'bg-[#2d2638] text-white':'bg-gray-200'}">2x</button>
+            <button onclick="playSfx('click');state.speed=1;render()" class="px-3 py-1 rounded-lg ${state.speed===1?'bg-[#2d2638] text-white':'bg-gray-200'}">1x</button>
+            <button onclick="playSfx('click');state.speed=2;render()" class="px-3 py-1 rounded-lg ${state.speed===2?'bg-[#2d2638] text-white':'bg-gray-200'}">2x</button>
           </div>
         </div>
-        <button onclick="saveState();showToast('Game disimpan!')" class="w-full bg-emerald-600 text-white py-2 rounded-xl text-xs font-bold">Simpan Manual</button>
+        <div class="flex justify-between items-center text-sm font-bold">
+          <span>Efek Suara</span>
+          <button onclick="toggleSound()" class="px-4 py-1 rounded-lg text-xs ${state.sound?'bg-emerald-600 text-white':'bg-gray-200 text-gray-600'}">
+            ${state.sound ? '🔊 ON' : '🔇 OFF'}
+          </button>
+        </div>
+        <button onclick="playSfx('click');saveState();showToast('Game disimpan!')" class="w-full bg-emerald-600 text-white py-2 rounded-xl text-xs font-bold">Simpan Manual</button>
         <button onclick="resetGame()" class="w-full bg-rose-600 text-white py-2 rounded-xl text-xs font-bold">Reset Game</button>
       </div>
     `;
