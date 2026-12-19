@@ -130,12 +130,6 @@
       padding: 8px 11px; font-size: 12px; color: #2d2638;
       max-width: 88%;
     }
-    .bubble-out {
-      background: #dcfce7; border: 2px solid #86efac;
-      border-radius: 14px 14px 4px 14px;
-      padding: 8px 11px; font-size: 12px; color: #14532d;
-      max-width: 88%; margin-left: auto;
-    }
   </style>
 </head>
 <body>
@@ -145,10 +139,10 @@
   <div class="bg-[#2d2638] text-[#fff9f0] px-4 py-2 flex items-center justify-between text-[11px] font-bold">
     <span id="statusDate">7 Des 2026 • 08:00</span>
     <span class="text-amber-300" id="statusRep">★ 1.0</span>
-    <span class="text-emerald-400" id="statusMoney">Rp80jt</span>
+    <span class="text-emerald-400" id="statusMoney">Rp1.0jt</span>
   </div>
 
-  <!-- VISUAL BASECAMP 2D (Selalu Hidup di Atas) -->
+  <!-- VISUAL BASECAMP 2D -->
   <div class="basecamp" id="basecamp">
     <div class="window-bg"></div>
     <div class="board">
@@ -211,7 +205,7 @@ function playSfx(type) {
   } catch (e) {}
 }
 
-// === CHAT SCENARIOS (OPSI A) ===
+// === CHAT SCENARIOS ===
 const CHAT_POOL = [
   {
     sender: "Bu Rina (Wali Murid)",
@@ -251,7 +245,7 @@ const CHAT_POOL = [
   }
 ];
 
-// === CHAOS EVENT DAY TASKS (OPSI C) ===
+// === CHAOS EVENT DAY TASKS ===
 const CHAOS_TASKS = [
   { text: "Kamar hotel telat ready jam 16:00!", good: "Bikin Ice Breaking Aula", bad: "Suruh nunggu di lobi" },
   { text: "Tentor utama terjebak macet!", good: "Alihkan ke sesi kuis tim", bad: "Kosongkan kelas 1 jam" },
@@ -263,7 +257,8 @@ const CHAOS_TASKS = [
 
 const DEFAULT_STATE = {
   day: 7, monthIdx: 11, year: 2026, hour: 8,
-  money: 80000000, reputation: 1.0, eventsDone: 0,
+  money: 1000000, // Modal awal 1 juta (hard mode)
+  reputation: 1.0, eventsDone: 0,
   paused: false, sound: true,
   staff: [
     { name: "Raka", role: "LO", icon: "🧑‍💻", salary: 3000000, speed: 6 },
@@ -319,7 +314,6 @@ function updateTop() {
     badge.textContent = state.chats.length;
   } else badge.classList.add("hidden");
 
-  // Render Staff Animasi di Basecamp
   const layer = document.getElementById("staffLayer");
   layer.innerHTML = state.staff.slice(0, 4).map((s, i) => `
     <div class="staff-char ${i % 2 === 0 ? 'staff-move-1' : 'staff-move-2'}" style="animation-delay:${i * -1.8}s;" title="${s.name}">${s.icon}</div>
@@ -358,7 +352,7 @@ setInterval(() => {
   if (view === "events") render();
 }, 1400);
 
-// === OPSI A: CHAT NEGOSIASI ===
+// === CHAT NEGOSIASI ===
 function replyChat(chatId, choiceIdx) {
   const idx = state.chats.findIndex(c => c.id === chatId);
   if (idx === -1) return;
@@ -391,7 +385,7 @@ function findNewChat() {
   saveState(); render();
 }
 
-// === OPSI C: HIGH-STAKES EVENT DAY (RUNDOWN CHAOS) ===
+// === HIGH-STAKES EVENT DAY (RUNDOWN CHAOS) ===
 function startEventDay(eventId) {
   const ev = state.activeEvents.find(e => e.id === eventId);
   if (!ev || ev.progress < 100) return;
