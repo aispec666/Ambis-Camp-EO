@@ -30,24 +30,17 @@
       box-shadow: 0 25px 60px rgba(0,0,0,0.7);
     }
 
-    /* === TITLE SCREEN === */
+    /* === TITLE SCREEN (LOOK DEPAN BASECAMP) === */
     .title-screen {
       position: absolute; inset: 0; z-index: 80;
-      background: linear-gradient(180deg, rgba(29,78,216,0.85) 0%, rgba(30,58,138,0.75) 100%), url('Basecamp.jpg') center/cover no-repeat;
-      display: flex; flex-direction: column; justify-content: space-between; align-items: center;
-      padding: 40px 18px 24px;
-      text-align: center;
-    }
-    .title-ribbon {
-      background: #1d4ed8; color: #f8fafc;
-      padding: 4px 16px; border-radius: 99px;
-      font-size: 11px; font-weight: 800;
-      border: 2px solid #0f172a;
-      box-shadow: 0 3px 0 #0f172a;
-      display: inline-block; margin-top: -6px;
+      background: url('look%20depan%20basecamp.jpg') center top/cover no-repeat;
+      display: flex; flex-direction: column; justify-content: flex-end; align-items: center;
+      padding: 20px 16px 24px;
     }
     .title-card {
-      width: 100%; background: #f8fafc;
+      width: 100%;
+      background: rgba(248, 250, 252, 0.96);
+      backdrop-filter: blur(4px);
       border: 4px solid #0f172a;
       outline: 3px solid #eab308;
       border-radius: 22px;
@@ -64,18 +57,19 @@
       transition: filter 0.8s ease;
     }
     .world.night {
-      filter: brightness(0.65) saturate(0.85) hue-rotate(15deg);
+      filter: brightness(0.68) saturate(0.85) hue-rotate(15deg);
     }
 
-    /* === PIXEL ART PNG CHARACTER SPRITES === */
+    /* === PIXEL ART PNG CHARACTER SPRITES (SMOOTH WALK, NO JUMPING) === */
     .staff-unit {
       position: absolute;
       display: flex;
       flex-direction: column;
       align-items: center;
-      transition: left 0.9s cubic-bezier(0.25, 1, 0.5, 1), top 0.9s cubic-bezier(0.25, 1, 0.5, 1);
+      transition: left 2.4s linear, top 2.4s linear;
       z-index: 25;
       transform: translate(-50%, -100%);
+      pointer-events: none;
     }
     .sprite-wrap {
       position: relative;
@@ -84,37 +78,38 @@
       align-items: flex-end;
     }
     .sprite-img {
-      width: 54px;
+      width: 44px;
       height: auto;
       image-rendering: pixelated;
-      filter: drop-shadow(0 4px 2px rgba(15,23,42,0.45));
-      animation: idleBob 1.1s infinite alternate ease-in-out;
+      filter: drop-shadow(0 2px 1px rgba(15,23,42,0.35));
+      transition: transform 0.2s ease;
     }
-    .walking .sprite-img {
-      animation: walkBounce 0.35s infinite alternate ease-in-out;
+    .sprite-img.flip {
+      transform: scaleX(-1);
     }
     .sprite-shadow {
       position: absolute;
       bottom: 2px;
-      width: 28px;
-      height: 7px;
-      background: rgba(15, 23, 42, 0.38);
+      width: 24px;
+      height: 6px;
+      background: rgba(15, 23, 42, 0.32);
       border-radius: 50%;
       z-index: -1;
     }
-    @keyframes idleBob {
-      from { transform: translateY(0); }
-      to { transform: translateY(-2px); }
+
+    /* Subtle breathing / step sway only (no hopping) */
+    .idle-breathe {
+      animation: breathe 2.2s infinite ease-in-out;
     }
-    @keyframes walkBounce {
-      from { transform: translateY(0) rotate(-2deg); }
-      to { transform: translateY(-5px) rotate(2deg); }
+    @keyframes breathe {
+      0%, 100% { transform: scaleY(1); }
+      50% { transform: scaleY(0.975); }
     }
 
     /* Small speech bubbles */
     .chat-bubble-mini {
       position: absolute;
-      bottom: 62px;
+      bottom: 52px;
       background: #fff;
       border: 2px solid #0f172a;
       border-radius: 8px;
@@ -124,20 +119,20 @@
       color: #0f172a;
       white-space: nowrap;
       box-shadow: 2px 2px 0 rgba(0,0,0,0.2);
-      animation: floatBubble 2.5s forwards;
+      animation: floatBubble 2.6s forwards;
       pointer-events: none;
     }
     @keyframes floatBubble {
-      0% { opacity: 0; transform: translateY(5px); }
+      0% { opacity: 0; transform: translateY(4px); }
       15% { opacity: 1; transform: translateY(0); }
       85% { opacity: 1; transform: translateY(0); }
-      100% { opacity: 0; transform: translateY(-8px); }
+      100% { opacity: 0; transform: translateY(-6px); }
     }
 
     .staff-bar {
-      width: 26px; height: 5px;
+      width: 22px; height: 4px;
       background: #0f172a; border-radius: 99px;
-      padding: 1px; margin-bottom: 2px;
+      padding: 1px; margin-bottom: 1px;
     }
     .staff-bar > div { height: 100%; background: #22c55e; border-radius: 99px; }
 
@@ -200,21 +195,8 @@
 <body>
 
 <div class="game-shell">
-  <!-- TITLE SCREEN OVERLAY -->
+  <!-- TITLE SCREEN (LOOK DEPAN BASECAMP) -->
   <div id="titleScreen" class="title-screen">
-    <div class="pt-4">
-      <div style="text-shadow: 0 4px 0 #0f172a;" class="text-4xl font-extrabold text-white tracking-tight leading-none">
-        Ambis<br><span class="text-[#60a5fa]">Camp EO</span>
-      </div>
-      <div class="title-ribbon">✦ Event Organizer Simulator ✦</div>
-    </div>
-
-    <div class="flex items-end justify-center gap-1 my-4">
-      <img src="Caca.png" alt="Caca" class="w-20 h-auto drop-shadow-[0_6px_0_rgba(0,0,0,0.35)]" />
-      <img src="Tante%20Inchie.png" alt="Tante Inchie" class="w-24 h-auto drop-shadow-[0_6px_0_rgba(0,0,0,0.35)]" />
-      <img src="Akbar.png" alt="Akbar" class="w-20 h-auto drop-shadow-[0_6px_0_rgba(0,0,0,0.35)]" />
-    </div>
-
     <div class="title-card space-y-2.5">
       <div class="flex items-center gap-2.5 text-left">
         <div class="w-9 h-9 rounded-full bg-blue-100 border-2 border-[#0f172a] flex items-center justify-center text-lg">😎</div>
@@ -228,7 +210,7 @@
       </button>
       <div class="grid grid-cols-2 gap-2 text-[11px] font-bold">
         <button onclick="showToast('Leaderboard segera hadir!')" class="bg-slate-100 py-2 rounded-xl border border-slate-200">🏆 Leaderboard</button>
-        <button onclick="showToast('Update: 5 Staff + Tante Inchie Live!')" class="bg-slate-100 py-2 rounded-xl border border-slate-200">✨ Apa yang baru?</button>
+        <button onclick="showToast('Update: Look Depan + Jalan Smooth!')" class="bg-slate-100 py-2 rounded-xl border border-slate-200">✨ Apa yang baru?</button>
       </div>
     </div>
   </div>
@@ -290,18 +272,29 @@
 const MONTHS = ["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"];
 const DAYS = ["Min","Sen","Sel","Rab","Kam","Jum","Sab"];
 
+// Titik waypoint lantai kosong di Basecamp (biar ga nabrak meja/tembok)
+const WAYPOINTS = [
+  { x: 25, y: 63 }, // depan pintu/koridor kiri
+  { x: 35, y: 58 }, // sebelah kiri meja
+  { x: 48, y: 65 }, // depan meja kerja
+  { x: 60, y: 62 }, // lorong kanan bawah
+  { x: 67, y: 53 }, // dekat dus modul/logistik
+  { x: 54, y: 50 }, // belakang meja / dekat rak buku
+  { x: 74, y: 60 }  // dekat area pantry/dispenser
+];
+
 const DEFAULT_STATE = {
   dayIdx: 6, day: 19, monthIdx: 11, year: 2026, hour: 9,
   money: 1000000,
   energy: 96, ideas: 18, rep: 1.0,
   paused: false,
   staff: [
-    { name: "Tante Inchie", role: "Bos / Owner", sprite: "Tante%20Inchie.png", salary: 0, x: 58, y: 66, targetX: 58, targetY: 66, status: "idle", talkTimer: 0, remarks: ["Fokus persiapan camp!", "Tim udah pada makan?", "Cek laporan DP hari ini"] },
-    { name: "Akbar", role: "Project Officer", sprite: "Akbar.png", salary: 3500000, x: 45, y: 54, targetX: 45, targetY: 54, status: "idle", talkTimer: 0, remarks: ["Review modul, Kak!", "Rundown udah final", "Cek vendor hotel dulu"] },
-    { name: "Rajaa", role: "Logistik & Lapangan", sprite: "Rajaa.png", salary: 3000000, x: 64, y: 50, targetX: 64, targetY: 50, status: "idle", talkTimer: 0, remarks: ["Logistik tenda aman!", "Angkat dus modul gampang", "Abis ngegym nih"] },
-    { name: "Adit", role: "Kreatif & Acara", sprite: "Adit.png", salary: 3000000, x: 30, y: 58, targetX: 30, targetY: 58, status: "idle", talkTimer: 0, remarks: ["SMAN 12 ready!", "Sound system aman", "Santai dulu bentar"] },
-    { name: "Caca", role: "Admin & Finance", sprite: "Caca.png", salary: 3200000, x: 24, y: 63, targetX: 24, targetY: 63, status: "idle", talkTimer: 0, remarks: ["DP klien udah masuk", "Absen peserta siap", "Tisya, cek list kamar!"] },
-    { name: "Tisya", role: "CS & Registrasi", sprite: "Tisya.png", salary: 3000000, x: 74, y: 57, targetX: 74, targetY: 57, status: "idle", talkTimer: 0, remarks: ["Siap Kak Caca!", "Chat leads rame nih", "Konfirmasi WA beres"] }
+    { name: "Tante Inchie", role: "Bos / Owner", sprite: "Tante%20Inchie.png", salary: 0, x: 59, y: 63, flip: false, remarks: ["Fokus persiapan camp!", "Tim udah pada makan?", "Cek laporan DP hari ini"] },
+    { name: "Akbar", role: "Project Officer", sprite: "Akbar.png", salary: 3500000, x: 48, y: 65, flip: false, remarks: ["Review modul, Kak!", "Rundown udah final", "Cek vendor hotel dulu"] },
+    { name: "Rajaa", role: "Logistik & Lapangan", sprite: "Rajaa.png", salary: 3000000, x: 67, y: 53, flip: true, remarks: ["Logistik tenda aman!", "Angkat dus modul gampang", "Abis ngegym nih"] },
+    { name: "Adit", role: "Kreatif & Acara", sprite: "Adit.png", salary: 3000000, x: 35, y: 58, flip: false, remarks: ["SMAN 12 ready!", "Sound system aman", "Santai dulu bentar"] },
+    { name: "Caca", role: "Admin & Finance", sprite: "Caca.png", salary: 3200000, x: 25, y: 63, flip: false, remarks: ["DP klien udah masuk", "Absen peserta siap", "Tisya, cek list kamar!"] },
+    { name: "Tisya", role: "CS & Registrasi", sprite: "Tisya.png", salary: 3000000, x: 74, y: 60, flip: true, remarks: ["Siap Kak Caca!", "Chat leads rame nih", "Konfirmasi WA beres"] }
   ],
   leads: [
     { id: 1, name: "Rombongan SMAN 12", pax: 40, type: "Sensitif Harga", budget: 36000000, daysLeft: 12 },
@@ -344,7 +337,7 @@ let detailTab = "vendor";
 
 function saveState() {
   if (!gameStarted) return;
-  localStorage.setItem(`ambis_camp_v5_slot_${activeSlot}`, JSON.stringify(state));
+  localStorage.setItem(`ambis_camp_v6_slot_${activeSlot}`, JSON.stringify(state));
 }
 
 function formatRp(n) {
@@ -361,8 +354,8 @@ function showToast(m) {
 function openSaveSlots() {
   const modal = document.getElementById("slotModal");
   const list = document.getElementById("slotList");
-  const s1 = JSON.parse(localStorage.getItem("ambis_camp_v5_slot_1") || "null");
-  const s2 = JSON.parse(localStorage.getItem("ambis_camp_v5_slot_2") || "null");
+  const s1 = JSON.parse(localStorage.getItem("ambis_camp_v6_slot_1") || "null");
+  const s2 = JSON.parse(localStorage.getItem("ambis_camp_v6_slot_2") || "null");
 
   list.innerHTML = [1, 2].map(num => {
     const data = num === 1 ? s1 : s2;
@@ -402,96 +395,52 @@ function openSaveSlots() {
 
 function startGame(slotNum, isNew) {
   activeSlot = slotNum;
-  if (isNew || !localStorage.getItem(`ambis_camp_v5_slot_${slotNum}`)) {
+  if (isNew || !localStorage.getItem(`ambis_camp_v6_slot_${slotNum}`)) {
     state = JSON.parse(JSON.stringify(DEFAULT_STATE));
-    localStorage.setItem(`ambis_camp_v5_slot_${slotNum}`, JSON.stringify(state));
+    localStorage.setItem(`ambis_camp_v6_slot_${slotNum}`, JSON.stringify(state));
   } else {
-    state = JSON.parse(localStorage.getItem(`ambis_camp_v5_slot_${slotNum}`));
+    state = JSON.parse(localStorage.getItem(`ambis_camp_v6_slot_${slotNum}`));
   }
   gameStarted = true;
   document.getElementById("slotModal").classList.add("hidden");
   document.getElementById("titleScreen").classList.add("hidden");
-  renderWorld();
+  mountStaff();
+  updateHUD();
 }
 
 function deleteSlot(slotNum) {
   if (!confirm(`Hapus save di Slot ${slotNum}?`)) return;
-  localStorage.removeItem(`ambis_camp_v5_slot_${slotNum}`);
+  localStorage.removeItem(`ambis_camp_v6_slot_${slotNum}`);
   openSaveSlots();
 }
 
-// === STAFF ROAMING & CHAT ENGINE ===
-function updateStaffPositions() {
-  if (!gameStarted) return;
-  const isNight = state.hour >= 21 || state.hour < 6;
-  if (isNight) return;
-
-  state.staff.forEach(s => {
-    if (Math.random() < 0.14 && s.status === "idle") {
-      s.status = "walking";
-      s.targetX = 22 + Math.floor(Math.random() * 54);
-      s.targetY = 48 + Math.floor(Math.random() * 20);
-    }
-
-    if (s.status === "walking") {
-      const dx = s.targetX - s.x;
-      const dy = s.targetY - s.y;
-      const dist = Math.hypot(dx, dy);
-      if (dist < 4) {
-        s.x = s.targetX;
-        s.y = s.targetY;
-        s.status = "idle";
-      } else {
-        s.x += (dx / dist) * 3;
-        s.y += (dy / dist) * 2;
-      }
-    }
-
-    if (Math.random() < 0.06 && s.talkTimer <= 0) {
-      s.talkTimer = 12;
-      const pool = s.remarks || ["Fokus persiapan camp!"];
-      const remark = pool[Math.floor(Math.random() * pool.length)];
-      const safeId = s.name.replace(/\s+/g, "-");
-      const charEl = document.getElementById(`staff-${safeId}`);
-      if (charEl) {
-        const bubble = document.createElement("div");
-        bubble.className = "chat-bubble-mini";
-        bubble.textContent = remark;
-        charEl.appendChild(bubble);
-        setTimeout(() => bubble.remove(), 2500);
-      }
-    }
-    if (s.talkTimer > 0) s.talkTimer--;
-  });
+// === MOUNT STAFF ONCE (BIAR TRANSISI CSS JALAN MULUS & GA RESET) ===
+function mountStaff() {
+  const layer = document.getElementById("staffLayer");
+  layer.innerHTML = state.staff.map((s, i) => {
+    const safeId = s.name.replace(/\s+/g, "-");
+    return `
+      <div id="staff-${safeId}" class="staff-unit" style="left:${s.x}%; top:${s.y}%; z-index:${Math.floor(s.y)};">
+        <div class="staff-bar"><div style="width:${Math.min(100, 62 + (i*6))}%"></div></div>
+        <div class="sprite-wrap idle-breathe">
+          <div class="sprite-shadow"></div>
+          <img id="img-${safeId}" src="${s.sprite}" alt="${s.name}" class="sprite-img ${s.flip ? 'flip' : ''}" />
+        </div>
+      </div>
+    `;
+  }).join("");
 }
 
-function renderWorld() {
+function updateHUD() {
   const isNight = state.hour >= 21 || state.hour < 6;
   document.getElementById("world").classList.toggle("night", isNight);
+  document.getElementById("staffLayer").style.opacity = isNight ? "0" : "1";
   document.getElementById("hudDate").textContent = `${DAYS[state.dayIdx]}, ${state.day} ${MONTHS[state.monthIdx]} ${state.year}`;
   document.getElementById("hudClock").textContent = String(state.hour).padStart(2,"0") + ":00";
   document.getElementById("hudMoney").textContent = formatRp(state.money);
   document.getElementById("hudEnergy").textContent = state.energy;
   document.getElementById("hudIdea").textContent = state.ideas;
   document.getElementById("hudSlot").textContent = `${state.clients.length}/3`;
-
-  const layer = document.getElementById("staffLayer");
-  if (isNight) {
-    layer.innerHTML = "";
-  } else {
-    layer.innerHTML = state.staff.map((s, i) => {
-      const safeId = s.name.replace(/\s+/g, "-");
-      return `
-        <div id="staff-${safeId}" class="staff-unit ${s.status === 'walking' ? 'walking' : ''}" style="left:${s.x}%; top:${s.y}%; z-index:${Math.floor(s.y)};">
-          <div class="staff-bar"><div style="width:${Math.min(100, 60 + (i*7))}%"></div></div>
-          <div class="sprite-wrap">
-            <div class="sprite-shadow"></div>
-            <img src="${s.sprite}" alt="${s.name}" class="sprite-img" />
-          </div>
-        </div>
-      `;
-    }).join("");
-  }
 
   const c = state.clients[0];
   const card = document.getElementById("activeCard");
@@ -518,13 +467,42 @@ function renderWorld() {
   }
 }
 
+// === SMOOTH WALKING ENGINE (1 KARAKTER PINDAH SETIAP 2.6 DETIK) ===
 setInterval(() => {
-  if (gameStarted && !state.paused) {
-    updateStaffPositions();
-    renderWorld();
-  }
-}, 650);
+  if (!gameStarted || state.paused) return;
+  const isNight = state.hour >= 21 || state.hour < 6;
+  if (isNight) return;
 
+  // Pilih 1 karakter random untuk pindah ke waypoint lantai kosong
+  const s = state.staff[Math.floor(Math.random() * state.staff.length)];
+  const wp = WAYPOINTS[Math.floor(Math.random() * WAYPOINTS.length)];
+  const safeId = s.name.replace(/\s+/g, "-");
+  const el = document.getElementById(`staff-${safeId}`);
+  const img = document.getElementById(`img-${safeId}`);
+
+  if (el && img) {
+    if (wp.x < s.x) { img.classList.add("flip"); s.flip = true; }
+    else if (wp.x > s.x) { img.classList.remove("flip"); s.flip = false; }
+
+    s.x = wp.x + (Math.random() * 4 - 2);
+    s.y = wp.y + (Math.random() * 2 - 1);
+    el.style.left = `${s.x}%`;
+    el.style.top = `${s.y}%`;
+    el.style.zIndex = Math.floor(s.y);
+
+    // 45% peluang muncul balon chat santai
+    if (Math.random() < 0.45 && !el.querySelector(".chat-bubble-mini")) {
+      const pool = s.remarks || ["Fokus persiapan camp!"];
+      const bubble = document.createElement("div");
+      bubble.className = "chat-bubble-mini";
+      bubble.textContent = pool[Math.floor(Math.random() * pool.length)];
+      el.appendChild(bubble);
+      setTimeout(() => bubble.remove(), 2600);
+    }
+  }
+}, 2600);
+
+// === GAME CLOCK ===
 setInterval(() => {
   if (!gameStarted || state.paused || hpPage === "nego") return;
   state.hour += 1;
@@ -551,9 +529,9 @@ setInterval(() => {
     if (state.day > 30) { state.day = 1; state.monthIdx = (state.monthIdx + 1) % 12; }
     saveState();
   }
-  renderWorld();
+  updateHUD();
   if (hpPage === "detail") renderHp();
-}, 1400);
+}, 1600);
 
 function openHp(page, cid) {
   hpPage = page;
@@ -578,7 +556,7 @@ function boostProgress(cid) {
     openHp("nego", c.id);
     return;
   }
-  saveState(); renderWorld(); renderHp();
+  saveState(); updateHUD(); renderHp();
 }
 
 function acceptLead(id) {
@@ -604,7 +582,7 @@ function acceptLead(id) {
     ]
   });
   showToast(`Deal! DP 30% masuk (+${formatRp(dp)})`);
-  saveState(); renderWorld(); openHp("klien");
+  saveState(); updateHUD(); openHp("klien");
 }
 
 function resolveNegoVendor() {
@@ -777,7 +755,7 @@ function renderHp() {
           </div>
         `).join("")}
       </div>
-      <button onclick="if(confirm('Reset slot ini?')){localStorage.removeItem('ambis_camp_v5_slot_'+activeSlot);state=JSON.parse(JSON.stringify(DEFAULT_STATE));closeHp();renderWorld();}" class="w-full bg-slate-200 py-2 rounded-xl text-xs font-bold mt-2">Reset Slot ${activeSlot}</button>
+      <button onclick="if(confirm('Reset slot ini?')){localStorage.removeItem('ambis_camp_v6_slot_'+activeSlot);state=JSON.parse(JSON.stringify(DEFAULT_STATE));closeHp();mountStaff();updateHUD();}" class="w-full bg-slate-200 py-2 rounded-xl text-xs font-bold mt-2">Reset Slot ${activeSlot}</button>
     `;
   }
 
@@ -802,7 +780,8 @@ function hpIcon(page, emoji, label, bg) {
   return `<button onclick="openHp('${page}')" class="flex flex-col items-center gap-1"><div class="w-14 h-14 ${bg} rounded-2xl flex items-center justify-center text-2xl shadow">${emoji}</div><span class="text-[11px] font-bold">${label}</span></button>`;
 }
 
-renderWorld();
+mountStaff();
+updateHUD();
 </script>
 </body>
 </html>
